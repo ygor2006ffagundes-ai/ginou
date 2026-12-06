@@ -837,6 +837,75 @@ body.locked #undo-t{transform:translateX(-50%) translateY(-14px)}body.locked #un
 .first-l{font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--coral-text)}
 .first-d{font-size:16px;font-weight:700;color:var(--text);margin-top:1px}
 .first-s .small{margin-top:2px}
+
+/* ---- fix list (Dec 4) ---- */
+.btn:disabled,.btn[disabled]{background:var(--soft2,var(--soft));color:var(--muted2);border-color:transparent;box-shadow:none;cursor:not-allowed;opacity:1}
+.btn-p:disabled{background:var(--soft2,var(--soft));color:var(--muted2)}
+.g-footw{display:block}.g-footw #g-rt:empty{display:none}.g-footw .rc{margin-bottom:10px}
+.fin-done{position:sticky;bottom:-8px;margin-top:14px;padding:10px 0 12px;background:var(--bg);box-shadow:0 -16px 16px -6px var(--bg),0 24px 0 0 var(--bg);z-index:2}
+.m3-v{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
+.em-i{min-width:0;flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.ferr{color:var(--danger);font-size:13px;font-weight:600;margin-top:6px;min-height:0}.ferr:empty{display:none}
+.inp[aria-invalid="true"]{outline:2px solid var(--danger);outline-offset:1px}
+/* tap targets: at least 44px, visual size unchanged */
+.sx-i{height:44px}.sx-c{height:44px}
+.chip,.link,.cons-how,.as-r{position:relative}
+.chip::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.link::after,.cons-how::after{content:'';position:absolute;left:-6px;right:-6px;top:50%;min-height:44px;height:44px;transform:translateY(-50%)}
+
+/* ---- workout summary: centred, even widths ---- */
+#finish .fstats{max-width:none;width:100%;margin:18px 0 10px;gap:10px}
+#finish .fstats .m3{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:76px;padding:12px 8px;text-align:center}
+#finish .fstats .m3-v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+#finish .pw-mini{margin-top:10px}
+.ms-row{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--soft);text-align:left}
+.ms-ic{width:36px;height:36px;border-radius:12px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--coral-soft);color:var(--coral-text)}
+.ms-l{font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ms-t{font-size:15px;font-weight:700;color:var(--text);margin-top:1px}
+
+/* ---- streak chip + sheet ---- */
+.streak-chip{width:auto;padding:0 10px 0 8px;gap:4px;display:inline-flex;align-items:center;margin-right:4px;color:var(--muted)}
+.streak-chip b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+.streak-chip.on{color:var(--coral)}.streak-chip.on svg{fill:var(--coral)}
+.streak-chip.risk{color:var(--coral)}
+@media (prefers-reduced-motion:no-preference){.streak-chip.risk svg{animation:skRisk 2.4s ease-in-out infinite}}
+@keyframes skRisk{0%,100%{transform:none}50%{transform:scale(1.15) rotate(-6deg)}}
+.sk-top{display:flex;align-items:center;gap:14px}
+.sk-bolt{width:56px;height:56px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);color:var(--muted)}
+.sk-bolt.on{background:var(--coral);color:#fff}.sk-bolt.on svg{fill:#fff}
+.sk-n{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}.sk-n span{font-size:16px;font-weight:700;color:var(--muted);letter-spacing:0;margin-left:4px}
+.sk-sub{font-size:14px;color:var(--muted);margin-top:4px}
+.sk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.sk-stats>div{background:var(--soft);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
+.sk-stats b{font-size:20px;font-weight:800}.sk-stats span{font-size:11px;color:var(--muted);font-weight:650}
+.sk-shields{display:flex;gap:4px}.sk-shields i{color:var(--muted2);display:inline-flex}.sk-shields i.on{color:#3B82F6}.sk-shields i.on svg{fill:rgba(59,130,246,.18)}
+.sk-cal{margin-top:16px}
+.sk-wd,.sk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;justify-items:center}
+.sk-wd span{font-size:11px;color:var(--muted);font-weight:700}
+.sk-grid{margin-top:6px;row-gap:8px}
+.sk-d{width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:var(--soft2,var(--soft))}
+.sk-d.wk{background:var(--coral)}.sk-d.ci{background:transparent;box-shadow:inset 0 0 0 2.5px var(--coral)}
+.sk-d.sh{background:rgba(59,130,246,.14);color:#3B82F6}.sk-d.fut{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.sk-d.today{outline:2px solid var(--text);outline-offset:2px}
+.sk-key{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:12px;color:var(--muted)}
+.sk-key span{display:inline-flex;align-items:center;gap:6px}.sk-key .sk-d{width:14px;height:14px;border-radius:5px}
+.sk-cis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.sk-ci{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:var(--soft);font-size:13px;font-weight:700;color:var(--text);min-height:64px}
+.sk-ci svg{color:var(--coral)}
+.hm-become{background:var(--soft);border-radius:16px;padding:12px 14px;color:var(--text);font-weight:650;line-height:1.4}
+
+/* ---- illustrated badges ---- */
+.pw-badge.pw-art{background:linear-gradient(160deg,#FFF4EE,#FFE1D4);position:relative;overflow:hidden;box-shadow:0 8px 18px -10px rgba(232,87,46,.55),inset 0 0 0 1.5px rgba(232,87,46,.25)}
+[data-theme=dark] .pw-badge.pw-art,.dark .pw-badge.pw-art{background:linear-gradient(160deg,#3A2A24,#2A1E1A)}
+.pw-badge.pw-art img{width:86%;height:86%;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+.pw-badge.pw-art.locked{background:var(--soft);box-shadow:none}
+.pw-badge.pw-art.locked img{filter:grayscale(1) brightness(.2);opacity:.22}
+@media (prefers-reduced-motion:no-preference){
+ .pw-badge.pw-art:not(.locked) img{animation:pwFloat 3.2s ease-in-out infinite}
+ .pw-badge.pw-art:not(.locked)::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);transform:translateX(-120%);animation:pwShine 4.5s ease-in-out 0.6s infinite}
+}
+@keyframes pwFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+@keyframes pwShine{0%{transform:translateX(-120%)}30%,100%{transform:translateX(120%)}}
 </style>
 </head>
 <body>

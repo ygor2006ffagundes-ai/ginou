@@ -2,6 +2,7 @@
 /* ================= REST TIMER 2: one shared timer, rest card, floating pill, notifications ================= */
 /* ST.timer = {id,end,dur,paused,left,fired,k,si,ei,ti,readyAt}. The end timestamp is the source of truth,
    so the countdown stays right after the app is hidden, frozen, refreshed or reopened. */
+I.mail=I.mail||'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>';
 I.bolt=I.bolt||'<path d="M13 3 5 13h6l-1 8 8-10h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>';
 const RS_DEF={restStep:15,restSound:true,restHaptic:true,restWake:false,restNotif:false};
 function rset(n){const v=ST.settings[n];return v===undefined?RS_DEF[n]:v}
@@ -42,14 +43,14 @@ function restPct(){const T=ST.timer;if(!T)return 0;return Math.max(0,Math.min(1,
 function restDigits(l){return fmtClock(l)}
 
 /* the full rest card. where: 's' session footer, 'g' guided mode, 'sh' expanded sheet */
-function restCompact(){const T=ST.timer;const st=restState(),l=restLeft(),c=restCtx(),step=restStep(),P=2*Math.PI*15;const fin=st==='resting'&&l<=5;
-  const key=T.id+'sc',enter=!RC_SEEN[key];RC_SEEN[key]=1;
-  return `<div class="rc rcc ${st} ${fin?'final':''} ${enter&&!RM()?'enter':''}" data-rc="s" role="timer" aria-label="Rest timer">
-  <button class="rcc-main" onclick="ST.settings.restBig=true;save();restRenderAll()" aria-label="Show the full rest timer"><svg class="rcc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rc-tr"/><circle cx="18" cy="18" r="15" class="rc-pr" data-rs="ring" data-c="${P.toFixed(2)}" stroke-dasharray="${P.toFixed(2)}" stroke-dashoffset="${(P*(1-restPct())).toFixed(2)}"/></svg>
+function restCompact(where){where=where||'s';const T=ST.timer;const st=restState(),l=restLeft(),c=restCtx(),step=restStep(),P=2*Math.PI*15;const fin=st==='resting'&&l<=5;
+  const key=T.id+'c'+where,enter=!RC_SEEN[key];RC_SEEN[key]=1;
+  return `<div class="rc rcc ${st} ${fin?'final':''} ${enter&&!RM()?'enter':''}" data-rc="${where}" role="timer" aria-label="Rest timer">
+  <button class="rcc-main" onclick="${where==='g'?'restOpen()':'ST.settings.restBig=true;save();restRenderAll()'}" aria-label="Show the full rest timer"><svg class="rcc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rc-tr"/><circle cx="18" cy="18" r="15" class="rc-pr" data-rs="ring" data-c="${P.toFixed(2)}" stroke-dasharray="${P.toFixed(2)}" stroke-dashoffset="${(P*(1-restPct())).toFixed(2)}"/></svg>
   <span class="rcc-tx"><b data-rs="t">${st==='ready'?'Ready':restDigits(l)}</b><span>${st==='ready'?'Next set':st==='paused'?'Paused':H(c.ex==='Rest'?'Rest':c.ex)}</span></span></button>
   <div class="rcc-ctl">${st==='ready'?`<button class="cap-b" onclick="restAdj(${step})" aria-label="Add ${step} seconds">+${step}</button><button class="cap-b solid" onclick="restSkip()">Done</button>`
    :`<button class="cap-b" onclick="restAdj(-${step})" aria-label="${step} seconds less">−${step}</button><button class="cap-b" onclick="restAdj(${step})" aria-label="${step} seconds more">+${step}</button><button class="cap-b ic" onclick="restToggle()" aria-label="${T.paused?'Resume':'Pause'}">${T.paused?ic('play',15,'fill'):ic('pause',15)}</button><button class="cap-b solid" onclick="restSkip()" aria-label="Skip rest">Skip</button>`}</div></div>`}
-function restCard(where){const T=ST.timer;if(!T)return'';if(where==='s'&&!ST.settings.restBig)return restCompact();const st=restState(),l=restLeft(),c=restCtx(),step=restStep();
+function restCard(where){const T=ST.timer;if(!T)return'';if(where==='g'||(where==='s'&&!ST.settings.restBig))return restCompact(where);const st=restState(),l=restLeft(),c=restCtx(),step=restStep();
   const key=T.id+where,enter=!RC_SEEN[key];RC_SEEN[key]=1;const fin=st==='resting'&&l<=5;
   const lab={resting:'Resting',paused:'Paused',ready:'Ready'}[st];
   return `<div class="rc ${st} ${fin?'final':''} ${enter&&!RM()?'enter':''}" data-rc="${where}" role="timer" aria-label="Rest timer">
@@ -197,4 +198,81 @@ function askShow(msg,ok){let m=$('askm');if(!m){m=document.createElement('div');
 function askClose(){const m=$('askm');if(m)m.classList.remove('show');try{ASK_FOCUS&&ASK_FOCUS.focus&&ASK_FOCUS.focus()}catch(e){}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('askm')&&$('askm').classList.contains('show')){e.stopPropagation();askClose()}},true);
 /* toasts never linger across screens */
-function toastsClear(){const t=$('toast');if(t)t.classList.remove('show');if(typeof hideUndo==='function')hideUndo()}
+function toastsClear(){const t=$('toast');if(t){t.classList.remove('show');t.textContent=''}if(typeof hideUndo==='function')hideUndo()}
+
+
+/* ================= Fix list (Dec 4) ================= */
+/* 1. A workout planned for a later day can't be logged as if it were today: offer to move it */
+function futureStart(k){const r=ST.workoutLog[k];if(!r)return;const t=todayS(),cur=ST.workoutLog[t];const busy=cur&&recLogged(cur);
+  openSheet(`<div class="sh-t">${H(r.name)} is planned for ${H(fmtDate(k))}</div><div class="sh-s">Workouts are logged on the day you do them. Move it to today to start it now.</div>${busy?`<div class="tip" style="margin-top:14px">You already logged ${H(cur.name)} today. Finish or move that one first.</div>`:''}
+  <button class="btn btn-p btn-w" style="margin-top:16px" ${busy?'disabled':''} onclick="futureMove('${k}')">${ic('play',16,'fill')}Move to today and start</button><button class="btn btn-s btn-w" style="margin-top:10px" onclick="closeSheet()">Not now</button>`)}
+function futureMove(k){const t=todayS(),cur=ST.workoutLog[t],r=ST.workoutLog[k];if(!r)return;const go=()=>{ST.workoutLog[t]=r;delete ST.workoutLog[k];save();closeSheet();closeAllOv();startSession(t)};
+  if(cur&&cur.type!=='rest'&&!recLogged(cur))askThen(`Today already has ${cur.name}. Replace it with ${r.name}? ${cur.name} goes back to ${fmtDate(k)}.`,()=>{ST.workoutLog[k]=cur;ST.workoutLog[t]=r;save();closeSheet();closeAllOv();startSession(t)});else go()}
+/* 3. The sidebar / tab bar always shows the tab you picked */
+function navTo(t){if(OV.indexOf('o-session')>=0)closeSession();if(OV.indexOf('o-guided')>=0&&typeof gStop==='function')gStop();if(OV.length)closeAllOv();closeSheet();go(t)}
+/* 4. The goal leads the match: a program built for your goal is never ranked below an unrelated one */
+function matchPrograms(s,relax){relax=relax||{};const progs=allProgs().filter(p=>p.builtin);const res=progs.map(p=>evalProgram(p,s,relax));let ok=res.filter(r=>r.ok);
+  const cats=GOAL_CATS[s.goal]||[];
+  if(s.goal&&!ok.some(r=>r.goalHit)){progs.filter(p=>cats.indexOf(p.cat)>=0).forEach(p=>{const base=res.find(x=>x.p===p);if(!base||base.ok)return;const onlyEq=base.why.every(w=>/equipment|swaps/i.test(w));if(!onlyEq||!Array.isArray(s.equip))return;const have=s.equip,ex=progExercises(p),used=[],sw=[];for(const n of ex){if(exFeasible(n,have))continue;const alt=swapFor(n,have,ex.concat(used));if(!alt)return;sw.push([n,alt]);used.push(alt)}const x=evalProgram(p,s,Object.assign({},relax,{equip:1}));if(!x.ok)return;x.swaps=sw;x.score-=sw.length*0.5;x.reasons=x.reasons.filter(t=>!/equipment you have/.test(t));x.reasons.push(`Works with your equipment (${sw.length} swap${sw.length>1?'s':''})`);x.needsSwap=true;ok.push(x)})}
+  const near=r=>r.reasons.some(t=>/^Close to your goal/.test(t));
+  ok.forEach(r=>{if(s.goal&&!r.goalHit&&!near(r))r.reasons.unshift(`Not built for ${goalLabel(s.goal)}`)});
+  ok.sort((a,b)=>(b.goalHit?1:0)-(a.goalHit?1:0)||(near(b)?1:0)-(near(a)?1:0)||(a.needsSwap?1:0)-(b.needsSwap?1:0)||b.score-a.score||a.p.name.localeCompare(b.p.name));
+  return{ok,out:res.filter(r=>!r.ok&&!ok.some(o=>o.p===r.p)),n:progs.length}}
+
+/* 4. Real swaps for small gyms and home setups: two staple exercises the library was missing */
+(function(){const add=[
+  {name:"Glute bridge",muscle:"Legs",equip:"Bodyweight",instr:["Lie on your back, knees bent, feet flat and hip-width apart.","Drive through your heels to lift your hips until your body is straight from shoulders to knees.","Pause and squeeze your glutes, then lower with control."],tip:"Hold a dumbbell on your hips to make it harder.",req:[],prim:['glutes'],sec:['hamstrings']},
+  {name:"DB Romanian deadlift",muscle:"Legs",equip:"Dumbbell",instr:["Stand tall with a dumbbell in each hand in front of your thighs.","Push your hips back with a slight knee bend, sliding the weights down your legs.","Stop when you feel a stretch in your hamstrings, then drive your hips forward to stand."],tip:"Keep your back flat and the dumbbells close to your legs.",req:[['dumbbell']],prim:['hamstrings','lower back'],sec:['glutes','forearms']}];
+  const pics={'glute bridge':['glute-bridge','Butt_Lift_Bridge','body only'],'db romanian deadlift':['db-romanian-deadlift','Stiff-Legged_Dumbbell_Deadlift','dumbbell']};
+  add.forEach(x=>{if(EX_LIB.some(e=>e.name.toLowerCase()===x.name.toLowerCase()))return;EX_LIB.push({name:x.name,muscle:x.muscle,equip:x.equip,instr:x.instr,tip:x.tip});const k=x.name.toLowerCase();EQ_REQ[k]=x.req;PRIM_EXTRA[k]={prim:x.prim,sec:x.sec};
+    const ph=pics[k];if(ph&&!MEDIA_L[k]){MEDIA_L[k]={src:x.name,id:ph[1],img:[0,1].map(i=>`assets/thumbs/ex/${ph[0]}/${i}.webp`),level:'beginner',prim:x.prim,sec:x.sec,equip:ph[2],cat:'strength'};XHI[k]=[0,1].map(i=>`assets/instructional/${ph[0]}/${i}.webp`)}})})();
+
+/* ================= Streaks: show up every day, protect it with shields ================= */
+I.run=I.run||'<circle cx="13.5" cy="4.5" r="1.8"/><path d="m9 21 2.5-5.5L14 17v4M8 11l3-3 4 1.5 2 3.5M11 8l-1.5 5.5"/>';
+I.leaf=I.leaf||'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>';
+I.moon=I.moon||'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+I.shield=I.shield||'<path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6z"/>';
+function dayDone(d){const r=ST.workoutLog[d];return!!(r&&r.completed&&r.type!=='rest')}
+function dayActive(d){return dayDone(d)||!!(ST.checkins&&ST.checkins[d])}
+function weekGoalMet(ws){const tgt=ST.settings.weeklyTarget||4;let n=0;for(let i=0;i<7;i++)if(dayDone(addD(ws,i)))n++;return n>=tgt}
+function streakInfo(){const t=todayS();const ds=Object.keys(ST.workoutLog).filter(dayDone).concat(Object.keys(ST.checkins||{})).filter(d=>d<=t).sort();
+  const out={cur:0,best:0,shields:0,shielded:{},todayDone:dayActive(t),weeks:0};if(!ds.length)return out;
+  let cur=0,best=0,sh=0;for(let d=ds[0];d<=t;d=addD(d,1)){if(dayActive(d)){cur++;if(cur>best)best=cur}else if(d!==t){if(sh>0&&cur>0){sh--;out.shielded[d]=1}else cur=0}
+    const nx=addD(d,1);if(weekStart(nx)===nx&&weekGoalMet(weekStart(d)))sh=Math.min(2,sh+1)}
+  out.cur=cur;out.best=best;out.shields=sh;
+  let w=0,ws=weekStart(t);if(weekGoalMet(ws))w++;ws=addD(ws,-7);while(weekGoalMet(ws)){w++;ws=addD(ws,-7)}out.weeks=w;return out}
+function streakChip(){const s=streakInfo();const risk=s.cur>0&&!s.todayDone;return `<button class="icon-btn streak-chip ${s.todayDone?'on':''} ${risk?'risk':''}" onclick="openStreak()" aria-label="${s.cur}-day streak${s.todayDone?', done today':risk?', check in today to keep it':''}">${ic('bolt',20)}<b>${s.cur}</b></button>`}
+function openStreak(){const s=streakInfo(),t=todayS(),ws=addD(weekStart(t),-28);const today=ST.workoutLog[t];
+  let cal='';for(let i=0;i<35;i++){const d=addD(ws,i);const st=d>t?'fut':dayDone(d)?'wk':(ST.checkins||{})[d]?'ci':s.shielded[d]?'sh':'no';cal+=`<span class="sk-d ${st} ${d===t?'today':''}" title="${fmtDate(d)}">${st==='sh'?ic('shield',12):''}</span>`}
+  const ci=(k,l,icn)=>`<button class="sk-ci" onclick="checkIn('${k}')">${ic(icn,18)}<span>${l}</span></button>`;
+  openSheet(`<div class="sk-top"><span class="sk-bolt ${s.todayDone?'on':''}">${ic('bolt',30)}</span><div><div class="sk-n">${s.cur}<span> day${s.cur===1?'':'s'}</span></div><div class="sk-sub">${s.todayDone?'You showed up today.':s.cur?'Check in today to keep it going.':'Start your streak today.'}</div></div></div>
+  <div class="sk-stats"><div><b>${s.best}</b><span>Best streak</span></div><div><b>${s.weeks}</b><span>Week${s.weeks===1?'':'s'} on goal</span></div><div><b class="sk-shields">${[0,1].map(i=>`<i class="${i<s.shields?'on':''}">${ic('shield',16)}</i>`).join('')}</b><span>Shields</span></div></div>
+  <div class="sk-cal" role="img" aria-label="Your last five weeks"><div class="sk-wd">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="sk-grid">${cal}</div>
+  <div class="sk-key"><span><i class="sk-d wk"></i>Workout</span><span><i class="sk-d ci"></i>Check-in</span><span><i class="sk-d sh">${ic('shield',10)}</i>Shield</span></div></div>
+  ${s.todayDone?`<div class="tip" style="margin-top:14px">${dayDone(t)?'Workout logged. That counts for today.':'Checked in for today. Nice.'}</div>`:`<div class="lbl" style="margin-top:16px">Not training today? Check in</div><div class="sk-cis">${ci('walk','I walked','run')}${ci('stretch','I stretched','leaf')}${ci('rest','Rest day','moon')}</div>${today&&today.type!=='rest'&&!today.completed?`<button class="btn btn-p btn-w" style="margin-top:12px" onclick="closeSheet();startSession('${t}')">${ic('play',15,'fill')}Start ${H(today.name)}</button>`:''}`}
+  <div class="small" style="margin-top:14px;line-height:1.5">A workout or a quick check-in counts as showing up. Hit your weekly goal to earn a shield (up to 2). A shield saves your streak if you miss a day.</div>`)}
+function checkIn(k){const t=todayS();ST.checkins=ST.checkins||{};ST.checkins[t]=k;save();toast({walk:'Walk counted. Streak kept.',stretch:'Stretch counted. Streak kept.',rest:'Rest day counted. Recovery is training too.'}[k]);openStreak();if(typeof upd==='function')upd()}
+
+/* ================= Daily message: a different, honest nudge each day ================= */
+const DAILY={
+general:["Small steps, repeated, change everything.","You don’t need motivation. You need a start.","The best workout is the one you actually do.","Strong is built one ordinary day at a time.","Show up for 10 minutes. The rest usually follows.","Progress hides in boring consistency.","Your body keeps the score of every rep.","Nobody regrets the workout once it’s done.","Discipline is choosing what you want most over what you want now.","Energy creates energy. Move a little.","You’re one session away from a better mood.","Consistency beats intensity every time.","Today counts. Make it a little better than yesterday.","You don’t have to be extreme. Just consistent.","A short workout beats a perfect plan you skip.","Your future self is built by what you do today.","Train for the person you’re becoming.","Done is better than perfect.","Every rep is a vote for who you want to be.","Strength is a habit before it’s a number.","Start where you are. Use what you have.","Slow progress is still progress.","Hard days build the easy ones.","The weights don’t care about excuses, and neither does progress.","Move your body, clear your head.","Make it easy to start: shoes on, water ready.","You’ve done hard things before. This is one more.","It’s not about being the best. It’s about being better.","Little by little becomes a lot.","Showing up is the skill.","Good things come to those who lift.","Your only competition is yesterday’s you.","Breathe, focus, begin.","Rest well, train well, repeat.","Today is a good day to get stronger.","Fitness is a long game. Keep playing.","One workout won’t change you. A hundred will.","Effort compounds.","The hardest part is the first five minutes.","Keep the promise you made to yourself.","Your pace is fine. Keep going.","Feel strong, not perfect.","Build the habit first. Results follow.","Today’s sweat is tomorrow’s strength.","Be patient with your progress and stubborn with your habits.","A little better every week adds up fast.","Make your warm-up the easy win.","You’re allowed to start small.","Trust the process, track the progress.","Become the person who doesn’t skip."],
+due:["Today’s session is ready. Future you is already grateful.","You planned this workout. Now go meet it.","Your workout is waiting. Start with the warm-up.","Today’s plan: show up and do the first set.","Lace up. Today’s session won’t take long.","Your plan says today. Your body says yes.","Training day. Let’s get one in the bank.","Today is a training day. Make it count.","Start the first exercise and let momentum do the rest.","You don’t need to feel ready. Just begin.","Today’s workout is your appointment with yourself.","Ready when you are. The plan is set.","One session closer to your goal. Start it today.","Today’s the day you planned for."],
+rest:["Rest day. Muscles grow while you recover.","Recovery is part of the plan. Enjoy it.","Take it easy today. A walk still counts.","Rest well today so tomorrow hits harder.","Stretch, hydrate, sleep. That’s training too.","No workout today. Your body is rebuilding.","A light walk keeps the streak and the legs happy.","Recovery day. Check in to keep your streak.","Today’s job: rest and refuel.","Good training needs good rest. Today is that day.","Rest isn’t quitting. It’s how you come back stronger.","Easy day. Breathe, move gently, recharge."],
+risk:["Your {n}-day streak is still open today. One check-in keeps it.","Don’t let {n} days slip. A quick workout or a check-in counts.","{n} days strong. Keep it alive before midnight.","Your streak is waiting for today’s check-in.","Even a 10-minute walk keeps your {n}-day streak going.","Keep the chain going: day {m} is one tap away."],
+after:["Workout done. That’s a win for today.","Logged and done. Recover well.","You showed up today. That’s how it’s built.","Today’s work is in the bank. Rest up.","Done for today. Hydrate and sleep well.","Another session complete. Keep stacking them.","That’s today handled. Proud of the effort.","Great work today. Tomorrow you’ll be stronger for it."],
+comeback:["It’s been a few days. Today is a great day to restart.","Welcome back. Start light and build again.","No guilt, just a fresh start. One workout today.","Breaks happen. Coming back is what counts.","Start again with something short and easy.","Your progress didn’t disappear. Pick it back up today.","Every comeback starts with one session."],
+monday:["New week. Same mission: show up.","Monday sets the tone. Start strong.","Fresh week, fresh start. Plan your sessions.","Week one of the rest of your progress.","Win Monday and the week gets easier.","Monday reminder: progress loves a plan.","A new week to get stronger. Let’s go.","Start the week with a promise you keep."],
+close:["One more workout and you hit your weekly goal.","You’re one session away from this week’s goal.","Almost there: {left} more to hit your goal this week.","So close. Finish the week strong."],
+goal:["Weekly goal reached. That’s who you’re becoming.","Goal hit this week. Everything else is a bonus.","Weekly goal hit. A streak shield is yours when the week ends.","Weekly goal done. Enjoy the momentum."]};
+function dailyPick(pool,salt){const L=DAILY[pool];const t=todayS();let h=0;for(const c of t+pool+(salt||''))h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length]}
+function dailyLine(){const t=todayS(),r=ST.workoutLog[t],s=streakInfo(),tgt=ST.settings.weeklyTarget||4,ws=weekStart(t);let n=0;for(let i=0;i<7;i++)if(dayDone(addD(ws,i)))n++;
+  const ks=Object.keys(ST.workoutLog).filter(k=>k<t&&dayDone(k)).sort();const last=ks[ks.length-1];const gap=last?Math.round((new Date(t+'T12:00')-new Date(last+'T12:00'))/864e5):0;
+  const hr=new Date().getHours();let pool='general';
+  if(dayDone(t))pool='after';else if(s.cur>=2&&!s.todayDone&&hr>=17)pool='risk';else if(n>=tgt)pool='goal';else if(r&&r.type!=='rest'&&!r.completed)pool='due';else if(r&&r.type==='rest')pool='rest';else if(last&&gap>=5)pool='comeback';else if(new Date(t+'T12:00').getDay()===1)pool='monday';else if(tgt-n===1)pool='close';
+  return dailyPick(pool).replace('{n}',s.cur).replace('{m}',s.cur+1).replace('{left}',Math.max(1,tgt-n))}
+function becomeLine(){return dailyLine()}
+
+/* ================= Badge art (illustrated where available, icon otherwise) ================= */
+const PW_ART={'School bus':'school-bus','Hippopotamus':'hippopotamus','Blue whale':'blue-whale'};
+const pwBadge=(p,sz,locked)=>{const a=PW_ART[p.n];if(a)return `<span class="pw-badge pw-art ${locked?'locked':''}" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*.32)}px"><img src="assets/badges/${a}.webp" alt="" width="${Math.round(sz*.86)}" height="${Math.round(sz*.86)}" loading="lazy" decoding="async"></span>`;
+  return `<span class="pw-badge ${locked?'locked':''}" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*.32)}px">${pwIcon(p.ic,Math.round(sz*.56))}</span>`};
