@@ -906,6 +906,18 @@ body.locked #undo-t{transform:translateX(-50%) translateY(-14px)}body.locked #un
 }
 @keyframes pwFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
 @keyframes pwShine{0%{transform:translateX(-120%)}30%,100%{transform:translateX(120%)}}
+
+/* ---- today's message ---- */
+.daily{margin:6px 2px 20px;padding:0}
+.dl-day{margin:0 0 6px;font-size:13px;font-weight:650;color:var(--muted);letter-spacing:.005em}
+.dl-msg{margin:0;font-size:21px;line-height:1.25;font-weight:780;letter-spacing:-.022em;color:var(--text);text-wrap:balance;max-width:24ch}
+.dl-act{display:inline-flex;align-items:center;gap:7px;margin-top:12px;height:38px;padding:0 15px;border-radius:999px;background:var(--coral);color:#fff;font-size:14px;font-weight:700}
+.dl-act svg{fill:#fff}
+.dl-act.ghost{background:transparent;color:var(--coral);box-shadow:inset 0 0 0 1.5px var(--coral)}
+.dl-act.ghost svg{fill:none}
+.dl-act:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.dl-msg{animation:dlIn .5s cubic-bezier(.2,.7,.2,1) both}}
+@keyframes dlIn{from{opacity:0;transform:translateY(4px)}}
 </style>
 </head>
 <body>
@@ -1745,7 +1757,7 @@ function rHome0(){
   const t=todayS(),p=ST.profile,c=consistency(),w=weekStats();
   const unread=notifs().filter(n=>!ST.notifRead[n.id]).length;
   const hr=ST.hr.slice().sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1)[0];
-  let h=`<div class="hm-top"><button onclick="go('profile')" aria-label="Profile">${avatar()}</button><div class="hm-greet"><div class="hm-hello">${p.name?greeting()+',':'Welcome to Ginou'}</div><div class="hm-name">${p.name?H(p.name):'Set up your profile'}</div></div>${streakChip()}<button class="icon-btn" onclick="openNotifs()" aria-label="Notifications${unread?', '+unread+' unread':''}">${ic('bell',21)}${unread?`<span class="badge">${unread}</span>`:''}</button></div><div class="hm-become"><span class="mono-mark" aria-hidden="true"></span><span>${becomeLine()}</span></div>`;
+  let h=`<div class="hm-top"><button onclick="go('profile')" aria-label="Profile">${avatar()}</button><div class="hm-greet"><div class="hm-hello">${p.name?greeting()+',':'Welcome to Ginou'}</div><div class="hm-name">${p.name?H(p.name):'Set up your profile'}</div></div>${streakChip()}<button class="icon-btn" onclick="openNotifs()" aria-label="Notifications${unread?', '+unread+' unread':''}">${ic('bell',21)}${unread?`<span class="badge">${unread}</span>`:''}</button></div>${dailyCard()}`;
   h+=`<button class="searchbar" onclick="openSearch()">${ic('search',18)}<span>Search exercises, routines, programs</span></button>`;
   const acts=activeWorkouts();acts.slice(0,3).forEach(k=>{const r=ST.workoutLog[k],st=sessStats(r);h+=`<button class="cont" style="margin:0 0 12px" onclick="startSession('${k}')"><span class="cont-ic">${ic('play',18,'fill')}</span><div class="lrow-b"><div class="lrow-t">Resume ${H(r.name)}</div><div class="lrow-s">${st.done} of ${st.sets} sets done · ${relDay(k)}</div></div>${ic('chev',18)}</button>`});
   h+=`<div class="hscroll">${['all'].concat(CATS).map(k=>`<button class="chip ${HCAT===k?'on':''}" onclick="HCAT='${k}';rHome()">${k==='all'?'All':CAT[k]}</button>`).join('')}</div>`;
@@ -2553,7 +2565,13 @@ function dailyLine(){const t=todayS(),r=ST.workoutLog[t],s=streakInfo(),tgt=ST.s
   const ks=Object.keys(ST.workoutLog).filter(k=>k<t&&dayDone(k)).sort();const last=ks[ks.length-1];const gap=last?Math.round((new Date(t+'T12:00')-new Date(last+'T12:00'))/864e5):0;
   const hr=new Date().getHours();let pool='general';
   if(dayDone(t))pool='after';else if(s.cur>=2&&!s.todayDone&&hr>=17)pool='risk';else if(n>=tgt)pool='goal';else if(r&&r.type!=='rest'&&!r.completed)pool='due';else if(r&&r.type==='rest')pool='rest';else if(last&&gap>=5)pool='comeback';else if(new Date(t+'T12:00').getDay()===1)pool='monday';else if(tgt-n===1)pool='close';
-  return dailyPick(pool).replace('{n}',s.cur).replace('{m}',s.cur+1).replace('{left}',Math.max(1,tgt-n))}
+  dailyLine.pool=pool;return dailyPick(pool).replace('{n}',s.cur).replace('{m}',s.cur+1).replace('{left}',Math.max(1,tgt-n))}
+function dailyCard(){const txt=dailyLine(),pool=dailyLine.pool,t=todayS(),r=ST.workoutLog[t];
+  const day=new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  let act='';
+  if((pool==='due'||pool==='monday'||pool==='close'||pool==='general'||pool==='comeback')&&r&&r.type!=='rest'&&!r.completed)act=`<button class="dl-act" onclick="startSession('${t}')">${ic('play',13,'fill')}Start ${H(r.name)}</button>`;
+  else if(pool==='risk'||pool==='rest')act=`<button class="dl-act ghost" onclick="openStreak()">${ic('bolt',14)}Check in for today</button>`;
+  return `<section class="daily" aria-label="Today’s message"><p class="dl-day">${day}</p><p class="dl-msg">${H(txt)}</p>${act}</section>`}
 function becomeLine(){return dailyLine()}
 
 /* ================= Badge art (illustrated where available, icon otherwise) ================= */

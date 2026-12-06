@@ -269,7 +269,13 @@ function dailyLine(){const t=todayS(),r=ST.workoutLog[t],s=streakInfo(),tgt=ST.s
   const ks=Object.keys(ST.workoutLog).filter(k=>k<t&&dayDone(k)).sort();const last=ks[ks.length-1];const gap=last?Math.round((new Date(t+'T12:00')-new Date(last+'T12:00'))/864e5):0;
   const hr=new Date().getHours();let pool='general';
   if(dayDone(t))pool='after';else if(s.cur>=2&&!s.todayDone&&hr>=17)pool='risk';else if(n>=tgt)pool='goal';else if(r&&r.type!=='rest'&&!r.completed)pool='due';else if(r&&r.type==='rest')pool='rest';else if(last&&gap>=5)pool='comeback';else if(new Date(t+'T12:00').getDay()===1)pool='monday';else if(tgt-n===1)pool='close';
-  return dailyPick(pool).replace('{n}',s.cur).replace('{m}',s.cur+1).replace('{left}',Math.max(1,tgt-n))}
+  dailyLine.pool=pool;return dailyPick(pool).replace('{n}',s.cur).replace('{m}',s.cur+1).replace('{left}',Math.max(1,tgt-n))}
+function dailyCard(){const txt=dailyLine(),pool=dailyLine.pool,t=todayS(),r=ST.workoutLog[t];
+  const day=new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  let act='';
+  if((pool==='due'||pool==='monday'||pool==='close'||pool==='general'||pool==='comeback')&&r&&r.type!=='rest'&&!r.completed)act=`<button class="dl-act" onclick="startSession('${t}')">${ic('play',13,'fill')}Start ${H(r.name)}</button>`;
+  else if(pool==='risk'||pool==='rest')act=`<button class="dl-act ghost" onclick="openStreak()">${ic('bolt',14)}Check in for today</button>`;
+  return `<section class="daily" aria-label="Today’s message"><p class="dl-day">${day}</p><p class="dl-msg">${H(txt)}</p>${act}</section>`}
 function becomeLine(){return dailyLine()}
 
 /* ================= Badge art (illustrated where available, icon otherwise) ================= */
