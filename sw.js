@@ -1,5 +1,5 @@
 /* Ginou offline cache. Bump VERSION when publishing a new build. */
-const VERSION='ginou-v5b-2026-12-06';
+const VERSION='ginou-v6-2026-12-06';
 const PRECACHE=["assets/badges/school-bus.webp","assets/badges/hippopotamus.webp","assets/badges/blue-whale.webp","assets/instructional/glute-bridge/0.webp","assets/instructional/glute-bridge/1.webp","assets/instructional/db-romanian-deadlift/0.webp","assets/instructional/db-romanian-deadlift/1.webp","assets/thumbs/ex/glute-bridge/0.webp","assets/thumbs/ex/glute-bridge/1.webp","assets/thumbs/ex/db-romanian-deadlift/0.webp","assets/thumbs/ex/db-romanian-deadlift/1.webp",
 "./",
 "index.html",
