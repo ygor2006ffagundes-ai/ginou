@@ -20,7 +20,7 @@
 :root,[data-theme=light]{
   --bg:#FFFFFF;--card:#FFFFFF;--soft:#F3F4F7;--soft2:#E7E9EE;
   --line:rgba(16,22,38,.09);--line2:rgba(16,22,38,.17);
-  --text:#14161C;--muted:#5E6472;--muted2:#979DA9;
+  --text:#14161C;--muted:#5E6472;--muted2:#686E7C;
   --coral:#E8572E;--coral-text:#CC4520;--coral-soft:rgba(232,87,46,.11);
   --blue:#2F5488;--blue-soft:rgba(47,84,136,.10);
   --green:#2B7F52;--green-soft:rgba(43,127,82,.11);
@@ -31,7 +31,7 @@
 [data-theme=dark]{
   --bg:#0C0D10;--card:#15171C;--soft:#1D2026;--soft2:#2A2E36;
   --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.15);
-  --text:#F2F3F5;--muted:#A3A9B5;--muted2:#6F7583;
+  --text:#F2F3F5;--muted:#A3A9B5;--muted2:#858B97;
   --coral:#FF643B;--coral-text:#FF7C58;--coral-soft:rgba(255,100,59,.15);
   --blue:#88AAE0;--blue-soft:rgba(136,170,224,.13);
   --green:#56C48D;--green-soft:rgba(86,196,141,.13);
@@ -918,6 +918,36 @@ body.locked #undo-t{transform:translateX(-50%) translateY(-14px)}body.locked #un
 .dl-act:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){.dl-msg{animation:dlIn .5s cubic-bezier(.2,.7,.2,1) both}}
 @keyframes dlIn{from{opacity:0;transform:translateY(4px)}}
+
+/* ---- today's message: tear-off calendar page ---- */
+.daily{display:flex;align-items:stretch;gap:0;margin:4px 0 18px;background:var(--soft);border-radius:22px;overflow:hidden;min-height:96px}
+.dl-cal{flex:0 0 68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--coral);color:#fff;position:relative;padding:12px 0}
+.dl-cal span{font-size:12px;font-weight:700;opacity:.9;letter-spacing:.01em}
+.dl-cal b{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dl-cal::after{content:"";position:absolute;right:-1px;top:10px;bottom:10px;border-right:2px dotted var(--bg);opacity:.9}
+.dl-body{flex:1;min-width:0;padding:14px 16px 14px 16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.dl-msg{margin:0;font-size:18px;line-height:1.28;font-weight:760;letter-spacing:-.018em;color:var(--text);text-wrap:balance;max-width:none}
+.dl-act{margin-top:10px;height:34px;padding:0 13px;font-size:13px}
+
+/* ---- functional layer = glass; content layer stays solid ---- */
+.otop,.ofoot,.fin-done{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+.otop{border-bottom:.5px solid var(--nav-edge,var(--line));box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--line) 60%,transparent)}
+.ofoot{border-top:.5px solid var(--nav-edge,var(--line));box-shadow:inset 0 1px 0 var(--nav-hi,transparent)}
+.ofoot .rc{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.otop,.ofoot,.fin-done{background:var(--bg)}}
+@media (prefers-reduced-transparency:reduce){.otop,.ofoot,.fin-done{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.otop,.ofoot,.nav{background:var(--bg);border-color:var(--text)}}
+
+/* ---- accessibility ---- */
+:where(button,a,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2.5px solid var(--coral-text);outline-offset:2px;border-radius:inherit}
+#sheet-p:focus{outline:none}
+@media (forced-colors:active){:focus-visible{outline:3px solid LinkText!important}}
+.chip,.pill,.seg button,.sec a,.sec button,.link,.wk-d,.wd-c{position:relative}
+.chip::after,.pill::after,.sec a::after,.sec button::after,.link::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+.stat-btn{text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
+.stat-btn:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.chipset{padding-block:4px;margin-block:-4px}
 </style>
 </head>
 <body>

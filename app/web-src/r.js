@@ -275,10 +275,32 @@ function dailyCard(){const txt=dailyLine(),pool=dailyLine.pool,t=todayS(),r=ST.w
   let act='';
   if((pool==='due'||pool==='monday'||pool==='close'||pool==='general'||pool==='comeback')&&r&&r.type!=='rest'&&!r.completed)act=`<button class="dl-act" onclick="startSession('${t}')">${ic('play',13,'fill')}Start ${H(r.name)}</button>`;
   else if(pool==='risk'||pool==='rest')act=`<button class="dl-act ghost" onclick="openStreak()">${ic('bolt',14)}Check in for today</button>`;
-  return `<section class="daily" aria-label="Today’s message"><p class="dl-day">${day}</p><p class="dl-msg">${H(txt)}</p>${act}</section>`}
+  const D=new Date(t+'T12:00');const wd=D.toLocaleDateString('en-US',{weekday:'short'}),mo=D.toLocaleDateString('en-US',{month:'short'});
+  return `<section class="daily" aria-label="Today’s message, ${day}"><div class="dl-cal" aria-hidden="true"><span>${wd}</span><b>${D.getDate()}</b><span>${mo}</span></div><div class="dl-body"><p class="dl-msg">${H(txt)}</p>${act}</div></section>`}
 function becomeLine(){return dailyLine()}
 
 /* ================= Badge art (illustrated where available, icon otherwise) ================= */
 const PW_ART={'School bus':'school-bus','Hippopotamus':'hippopotamus','Blue whale':'blue-whale'};
 const pwBadge=(p,sz,locked)=>{const a=PW_ART[p.n];if(a)return `<span class="pw-badge pw-art ${locked?'locked':''}" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*.32)}px"><img src="assets/badges/${a}.webp" alt="" width="${Math.round(sz*.86)}" height="${Math.round(sz*.86)}" loading="lazy" decoding="async"></span>`;
   return `<span class="pw-badge ${locked?'locked':''}" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*.32)}px">${pwIcon(p.ic,Math.round(sz*.56))}</span>`};
+
+/* ================= Accessibility pass ================= */
+function a11yPass(){
+  document.querySelectorAll('.hm-greet:not([role])').forEach(e=>{e.setAttribute('role','heading');e.setAttribute('aria-level','1')});
+  document.querySelectorAll('.h1:not([role])').forEach(e=>{e.setAttribute('role','heading');e.setAttribute('aria-level','1')});
+  document.querySelectorAll('.h2:not([role]),.otop-t:not([role])').forEach(e=>{e.setAttribute('role','heading');e.setAttribute('aria-level','2')});
+  document.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(label):not(textarea):not([role]):not(.sheet):not(.ov):not([id$="-bg"])').forEach(e=>{if(e.querySelector('button,a,input'))return;e.setAttribute('role','button');if(!e.hasAttribute('tabindex'))e.tabIndex=0});
+  const sp=$('sheet-p');if(sp&&!sp.hasAttribute('role')){sp.setAttribute('role','dialog');sp.setAttribute('aria-modal','true');sp.tabIndex=-1}
+  if(sp){const t=sp.querySelector('.h2,.sk-n,h2,h3,.sh-t,b');sp.setAttribute('aria-label',t?t.textContent.trim().slice(0,60):'Details')}
+}
+let A11Y_Q=0;new MutationObserver(()=>{if(A11Y_Q)return;A11Y_Q=requestAnimationFrame(()=>{A11Y_Q=0;a11yPass()})}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',e=>{
+  const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.getAttribute&&t.getAttribute('role')==='button'&&!/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){e.preventDefault();t.click();return}
+  const s=$('sheet');if(!s||!s.classList.contains('show'))return;
+  if(e.key==='Escape'&&!($('askm')&&$('askm').classList.contains('show'))){e.preventDefault();closeSheet();return}
+  if(e.key==='Tab'){const f=[...$('sheet-p').querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!$('sheet-p').contains(document.activeElement)){e.preventDefault();a.focus()}}
+});
+(function(){let opener=null,was=false;const s=$('sheet');if(!s)return;new MutationObserver(()=>{const open=s.classList.contains('show')&&!s.classList.contains('closing');if(open&&!was){opener=document.activeElement;a11yPass();requestAnimationFrame(()=>{const p=$('sheet-p');if(p&&!p.contains(document.activeElement))p.focus({preventScroll:true})})}if(!open&&was&&opener&&document.contains(opener)){try{opener.focus({preventScroll:true})}catch(_){}}was=open}).observe(s,{attributes:true,attributeFilter:['class']})})();
+
+/* ================= One streak everywhere ================= */
+function streaks(){const s=streakInfo();return{cur:s.cur,best:s.best}}
