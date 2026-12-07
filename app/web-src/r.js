@@ -73,7 +73,7 @@ function restMini(){const el=$('rmini');if(!el)return;const show=restMiniShow();
 function restMiniLabel(){const st=restState(),l=restLeft(),c=restCtx();return `Rest timer: ${st==='ready'?'ready for your next set':fmtClock(l)+(st==='paused'?' left, paused':' left')}, ${c.ex}. Open controls`}
 function restOpen(){openSheet(`<div data-rsheet>${restCard('sh')}</div>`);stripRender()}
 
-function restRenderAll(){const s=$('rt');if(s)s.innerHTML=restCard('s');const g=$('g-rt');if(g)g.innerHTML=restCard('g');
+function restRenderAll(){const s=$('rt');if(s)s.innerHTML=restCard('s');const g=$('g-rt');if(g)g.innerHTML=restCard('g');const gb=$('g-rest2');if(gb){if(ST.timer)gb.innerHTML=restCard('gb');else{gb.innerHTML='';if(OV.indexOf('o-guided')>=0)setTimeout(ovRefresh,0)}}
   const sh=document.querySelector('[data-rsheet]');if(sh){if(ST.timer)sh.innerHTML=restCard('sh');else closeSheet()}
   if(RC_BUMP){const b=RC_BUMP;RC_BUMP=0;if(!RM())document.querySelectorAll('.rc,.rm-b').forEach(c=>{c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');const f=c.querySelector('.rc-txt');if(f){const t=document.createElement('span');t.className='rc-delta';t.textContent=(b>0?'+':'−')+Math.abs(b)+' s';f.appendChild(t);setTimeout(()=>t.remove(),900)}})}
   stripRender()}
