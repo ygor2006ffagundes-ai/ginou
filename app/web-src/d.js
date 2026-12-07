@@ -188,7 +188,71 @@ function todayHero(t){const r=ST.workoutLog[t];const sg=r?null:suggestion(t);
   return wrap('Nothing scheduled','Quick start','Start an empty workout and add exercises as you go.',`<span class="th-qs" aria-hidden="true">${ic('bolt',26)}</span>`,'',`<button class="btn btn-p btn-w th-go" onclick="quickStart('${t}')">${ic('play',15,'fill')}Quick start</button><div class="th-alt"><button class="link" onclick="openAssign('${t}')">Choose a workout</button></div>`)}
 function rHome(){rHome0();const el=$('t-home');const c=habitCard();if(c){const box=document.createElement('div');box.innerHTML=c;const secs=[...el.querySelectorAll('.sec')];const pw=secs.find(s=>/Ginou Power/.test(s.textContent));if(pw)pw.before(box);else el.appendChild(box)}
   const t=todayS();const sec=[...el.querySelectorAll('.sec')].find(s=>/Today's workout|Today’s workout/.test(s.textContent));if(sec){const nx=sec.nextElementSibling;if(nx)nx.remove();sec.remove()}
-  const hero=document.createElement('div');hero.innerHTML=todayHero(t);const anchor=el.querySelector('.daily')||el.querySelector('.hm-top');if(anchor)anchor.after(hero.firstElementChild);else el.prepend(hero.firstElementChild);el.querySelectorAll('.cont').forEach(x=>x.remove())}
+  const hero=document.createElement('div');hero.innerHTML=todayHero(t);const anchor=el.querySelector('.daily')||el.querySelector('.hm-top');if(anchor)anchor.after(hero.firstElementChild);else el.prepend(hero.firstElementChild);el.querySelectorAll('.cont').forEach(x=>x.remove());el.querySelectorAll('.cons').forEach(x=>x.remove());const wp=[...el.querySelectorAll('.sec')].find(s=>/Weekly progress/.test(s.textContent));if(wp){const n=wp.nextElementSibling;if(n)n.remove();wp.remove()}const cal=document.createElement('div');cal.innerHTML=weekCal();const dl=el.querySelector('.daily');const top=el.querySelector('.hm-top');if(top)top.after(cal.firstElementChild);if(dl)dl.remove()}
 /* keep the rest timer from covering inputs while the keyboard is up (touch screens) */
 document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input,textarea'))return;if(!t.closest('.ovl,.ov'))return;document.body.classList.add('kb');setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},250)});
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea')&&a.closest('.ovl,.ov')))document.body.classList.remove('kb')},120));
+
+/* =====================================================================
+   Workout complete: one centred column, drawn check, 2×2 stats
+   ===================================================================== */
+I.rep=I.rep||'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>';
+function celebrate(){hideUndo()}
+function feelHTML(k){const f=ST.feel[k];const o=[['easy','Easy','leaf'],['ok','About right','check'],['hard','Hard','flame']];return `<div class="feel fx-feel" id="feel" role="group" aria-label="How did that feel?"><div class="fx-q">How did that feel?</div><div class="fx-fo">${o.map(([v,l,i])=>`<button class="fx-f ${f===v?'on':''}" aria-pressed="${f===v}" onclick="setFeel('${k}','${v}')">${ic(i,18)}<span>${l}</span></button>`).join('')}</div>${f?`<div class="fx-fm" id="feel-m">${feelMsg(f)}</div>`:'<div id="feel-m"></div>'}</div>`}
+function finishNow(){const k=SESS,r=ST.workoutLog[k];if(!r||r.completed)return;const st=sessStats(r);
+  const lifeBefore=volBetween('0000','9999')-st.vol;const prs=sessionPRs(r,k);
+  r.completed=true;r.started=true;if(k===todayS()&&!r.endedAt){r.endedAt=new Date().toISOString();if(r.timeIn&&!r.timeOut)r.timeOut=nowHM()}ST.openSess=null;ST.timer=null;save();
+  const m=durMins(r.timeIn,r.timeOut)||(r.startedAt&&r.endedAt?Math.round(elapsedSec(r,k)/60):0);const life=lifeBefore+st.vol;const P=powerOf(st.vol),newly=POWER.filter(p=>p.kg>lifeBefore&&p.kg<=life);const s=streaks();
+  const tile=(i,ico,v,l)=>`<div class="fx-st" style="--i:${i}"><span class="fx-si">${ic(ico,17)}</span><div class="fx-sv">${v}</div><div class="fx-sl">${l}</div></div>`;
+  const nm=newly[newly.length-1];
+  $('finish').innerHTML=`<div class="fx">
+   <div class="fx-hero"><div class="fx-badge" aria-hidden="true"><span class="fx-halo"></span><svg viewBox="0 0 72 72" width="72" height="72"><circle cx="36" cy="36" r="36" class="fx-cir"/><path d="M22 37.5l9 9 19-20" class="fx-chk"/></svg></div>
+    <h1 class="fx-t">Workout complete</h1><p class="fx-s">${H(r.name)} · ${relDay(k)}</p><p class="fx-line">${finishLine(k)}</p></div>
+   <div class="fx-stats">${tile(0,'clock',m?fmtHM(m):'—','Duration')}${tile(1,'list',st.done,'Sets')}${tile(2,'rep',st.reps,'Reps')}${tile(3,'dumbbell',fmtMass(st.vol),'Volume')}</div>
+   ${prs.length?`<div class="fx-pr fx-in" style="--i:4">${ic('trophy',18)}<div><b>New personal record${prs.length>1?'s':''}</b><span>${prs.map(p=>H(p.n)+' '+H(p.txt)).join(', ')}</span></div></div>`:''}
+   ${st.vol>0&&ST.settings.showPower!==false?`<div class="fx-pw fx-in" style="--i:5">${pwBadge(P.ref||POWER[0],52,!P.ref)}<div class="fx-pwb"><div class="fx-cap">Ginou Power · this workout</div><div class="fx-pwt">${P.ref?'≈ '+fmtCount(P.count)+' × '+H(P.ref.n):'On the way to '+H(POWER[0].n)}</div><div class="fx-note">${fmtMass(st.vol)} of total volume, added up across your sets. A fun comparison, not a single lift.</div></div></div>`:''}
+   ${nm?`<div class="fx-ms fx-in" style="--i:6">${pwBadge(nm,76)}<div class="fx-msb"><span class="fx-tag">Lifetime milestone unlocked</span><div class="fx-mst">${H(nm.n)}</div><div class="fx-note">You’ve lifted ${fmtMass(life)} in total since you started, more than ${/^[AEIOU]/i.test(nm.n)?'an':'a'} ${H(nm.n.replace(/^RMS /,'the RMS ').toLowerCase().replace('the rms titanic','the RMS Titanic').replace('statue of liberty','Statue of Liberty').replace('eiffel tower','Eiffel Tower'))} weighs (about ${fmtMass(nm.kg)}). This adds up all your logged sets, not one lift.</div><button class="btn btn-s btn-sm fx-share" onclick="shareCard('milestone',${J(nm.n)})">${ic('upload',15)}Share milestone</button></div></div>`:''}
+   ${newMilestonesHTML(k)}
+   ${feelHTML(k)}
+   <p class="fx-rest">${s.cur>1?`${s.cur}-day streak. `:''}Rest and recovery are part of the plan too.</p>
+   <div class="fx-foot fin-done">${!nm&&st.vol>0?`<button class="btn btn-s fx-sh" onclick="shareCard('session','${k}')" aria-label="Share this workout">${ic('upload',18)}</button>`:''}<button class="btn btn-p fx-done" onclick="$('finish').classList.remove('show');closeSession()">Done</button></div>
+  </div>`;
+  $('finish').classList.add('show');$('finish').scrollTop=0;celebrate()}
+
+/* =====================================================================
+   Home: weekly consistency calendar
+   ===================================================================== */
+let HW=0;
+function wcState(k){const t=todayS(),r=ST.workoutLog[k],st=dayStatus(k);
+  if(st==='done')return 'done';if(st==='progress')return 'prog';if(st==='partial')return 'part';if(st==='rest')return 'rest';if(st==='missed')return 'miss';if(st==='planned')return 'plan';
+  if((ST.checkins||{})[k])return 'ci';return k>t?'fut':'none'}
+const WC_LBL={done:'Workout done',prog:'In progress',part:'Partly done',rest:'Rest day',miss:'Planned, not done',plan:'Workout planned',ci:'Checked in',fut:'Nothing planned',none:'Nothing logged'};
+function wcDot(s){return s==='done'?ic('check',16):s==='rest'?ic('leaf',14):s==='ci'?ic('bolt',13):s==='prog'||s==='part'?'<i class="wc-half"></i>':''}
+function weekCal(){const t=todayS(),ws=addD(weekStart(t),-7*HW),we=addD(ws,6);const lab=HW===0?'This week':HW===1?'Last week':`${shortDate(ws)} – ${shortDate(we)}`;
+  let days='';for(let i=0;i<7;i++){const k=addD(ws,i),s=wcState(k),r=ST.workoutLog[k],D=pd(k);const mins=r&&r.completed&&r.type!=='rest'?recMins(r,k):0;
+    days+=`<button class="wc-d ${k===t?'today':''}" onclick="wcDay('${k}')" aria-label="${D.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}: ${WC_LBL[s]}${r&&r.type!=='rest'?', '+H(r.name):''}${mins?', '+fmtHM(mins):''}${k===t?', today':''}"><span class="wc-wd">${D.toLocaleDateString('en-US',{weekday:'short'})}</span><span class="wc-c s-${s}">${wcDot(s)}</span><span class="wc-n">${D.getDate()}</span><span class="wc-m">${mins?fmtHM(mins):s==='rest'?'Rest':'&nbsp;'}</span></button>`}
+  // weekly numbers from the log
+  const end=we>t?t:we;let due=0,done=0,mins=0,rest=0;for(let i=0;i<7;i++){const k=addD(ws,i);if(k>end)break;const r=ST.workoutLog[k];if(!r)continue;if(r.type==='rest'){rest++;continue}due++;if(r.completed){done++;mins+=recMins(r,k)}}
+  let wdone=0;for(let i=0;i<7;i++){const r=ST.workoutLog[addD(ws,i)];if(r&&r.completed&&r.type!=='rest')wdone++}const tgt=ST.settings.weeklyTarget||4;
+  const hist=[];for(let w=7;w>=0;w--){const s0=addD(weekStart(t),-7*(w+HW));let d=0,u=0;for(let i=0;i<7;i++){const k=addD(s0,i);if(k>t)break;const r=ST.workoutLog[k];if(!r||r.type==='rest')continue;u++;if(r.completed)d++}hist.push({s0,d,u,cur:w===0})}
+  const sk=streakInfo();const ms=sk.weeks>=2?`${sk.weeks} weeks in a row on goal`:sk.best>=7?`Best run: ${sk.best} days`:'';
+  const txt=dailyLine(),pool=dailyLine.pool;const act=HW===0&&(pool==='risk'||pool==='rest')&&!streakInfo().todayDone?`<button class="dl-act ghost wc-act" onclick="openStreak()">${ic('bolt',14)}Check in for today</button>`:'';
+  const anyHist=hist.some(h=>h.u);const sumTxt=`<b>${wdone} of ${tgt}</b> workouts ${HW===0?'this week':'that week'}${wdone>=tgt?' · goal reached':''}${mins?` · ${fmtHM(mins)}`:''}${due&&done<due&&HW>0?` · ${done} of ${due} planned done`:''}${rest&&HW===0?` · ${rest} rest day${rest===1?'':'s'}`:''}`;
+  return `<section class="card wcal" aria-label="Today and this week">
+   <p class="wc-msg">${H(txt)}</p>${act}
+   <div class="wc-h"><button class="icon-btn" onclick="HW++;wcRedraw()" aria-label="Previous week">${ic('prev',16)}</button><span class="wc-hl">${lab}<span> · ${shortDate(ws)} – ${shortDate(we)}</span></span><button class="icon-btn" onclick="HW=Math.max(0,HW-1);wcRedraw()" aria-label="Next week" ${HW===0?'disabled':''}>${ic('chev',16)}</button></div>
+   <div class="wc-days">${days}</div>
+   <button class="wc-foot" onclick="go('progress')" aria-label="${wdone} of ${tgt} workouts ${HW===0?'this week':'that week'}${mins?', '+fmtHM(mins)+' trained':''}.${anyHist?' Planned workouts done in the last 8 weeks: '+hist.map(h=>h.u?Math.round(h.d/h.u*100)+'%':'none planned').join(', ')+'.':''}${ms?' '+ms+'.':''} Open Progress"><span class="wc-ft">${sumTxt}${ms?`<em>${ms}</em>`:''}</span>${anyHist?`<span class="wc-bars" aria-hidden="true">${hist.map(h=>`<i class="${h.cur?'cur':''} ${h.u?'':'z'}" style="--h:${h.u?Math.max(.14,h.d/h.u):.14}"></i>`).join('')}</span>`:''}${ic('chev',14)}</button>
+  </section>`}
+function wcRedraw(){const el=document.querySelector('.wcal');if(!el)return;const d=document.createElement('div');d.innerHTML=weekCal();el.replaceWith(d.firstElementChild)}
+function wcDay(k){const r=ST.workoutLog[k],t=todayS(),s=wcState(k);const D=pd(k).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  let body='';
+  if(r&&r.type!=='rest'){const st=sessStats(r);const mins=r.completed?recMins(r,k):0;
+    const rows=r.sections.flatMap(se=>se.exs).map(e=>{const ok=(e.sets||[]).filter(x=>x.done&&x.t!=='warm');const m=e.mode||'weight';const txt=ok.length?ok.map(x=>m==='time'?(x.sec||0)+'s':m==='dist'?(x.dist||0)+dunit():(x.w?toDisp(x.w)+'×':'')+(x.r||0)).join(', '):`${(e.sets||[]).length} set${(e.sets||[]).length===1?'':'s'} planned`;return `<div class="wd-r"><b>${H(e.n)}</b><span>${txt}</span></div>`}).join('');
+    body=`<div class="wd-top"><span class="wc-c s-${s}">${wcDot(s)}</span><div><div class="wd-n">${H(r.name)}</div><div class="small">${WC_LBL[s]}${mins?' · '+fmtHM(mins):''}</div></div></div>
+     ${r.completed||st.done?`<div class="wd-st"><div><b>${st.done}</b><span>sets</span></div><div><b>${st.reps}</b><span>reps</span></div><div><b>${fmtMass(st.vol)}</b><span>volume</span></div></div>`:''}
+     <div class="wd-list">${rows||'<div class="small">No exercises yet.</div>'}</div>
+     <button class="btn btn-p btn-w" style="margin-top:14px" onclick="closeSheet();setTimeout(()=>${k>t&&!r.completed?`selDayGo('${k}')`:`startSession('${k}')`},250)">${r.completed?'Open workout':k>t?'View in schedule':s==='miss'?'Log it now':'Start workout'}</button>`}
+  else if(r&&r.type==='rest')body=`<div class="wd-top"><span class="wc-c s-rest">${ic('leaf',14)}</span><div><div class="wd-n">Rest day</div><div class="small">Planned recovery. It never counts as a missed workout.</div></div></div>`;
+  else body=`<div class="wd-top"><span class="wc-c s-${s}">${wcDot(s)}</span><div><div class="wd-n">${s==='ci'?'Checked in':'Nothing planned'}</div><div class="small">${s==='ci'?'You kept your streak with a check-in.':k>t?'Add a workout to plan this day.':'No workout was logged.'}</div></div></div><button class="btn btn-s btn-w" style="margin-top:14px" onclick="closeSheet();setTimeout(()=>openAssign('${k}'),250)">${k>=t?'Plan a workout':'Log a past workout'}</button>`;
+  openSheet(`<div class="h2">${D}</div>${body}`)}

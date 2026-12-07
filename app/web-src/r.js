@@ -280,7 +280,7 @@ function dailyCard(){const txt=dailyLine(),pool=dailyLine.pool,t=todayS(),r=ST.w
 function becomeLine(){return dailyLine()}
 
 /* ================= Badge art (illustrated where available, icon otherwise) ================= */
-const PW_ART={'School bus':'school-bus','Hippopotamus':'hippopotamus','Blue whale':'blue-whale'};
+const PW_ART=new Proxy({},{get:(_,n)=>typeof n==='string'&&POWER.some(p=>p.n===n)?n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):undefined});
 const pwBadge=(p,sz,locked)=>{const a=PW_ART[p.n];if(a)return `<span class="pw-badge pw-art ${locked?'locked':''}" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*.32)}px"><img src="assets/badges/${a}.webp" alt="" width="${Math.round(sz*.86)}" height="${Math.round(sz*.86)}" loading="lazy" decoding="async"></span>`;
   return `<span class="pw-badge ${locked?'locked':''}" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*.32)}px">${pwIcon(p.ic,Math.round(sz*.56))}</span>`};
 
