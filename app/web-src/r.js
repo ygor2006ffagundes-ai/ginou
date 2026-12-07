@@ -69,7 +69,8 @@ function restSheetOpen(){const s=$('sheet');return!!(s&&s.classList.contains('sh
 function restMiniShow(){return!!(ST.timer&&OV.indexOf('o-session')<0&&OV.indexOf('o-guided')<0&&!restSheetOpen())}
 function restMini(){const el=$('rmini');if(!el)return;const show=restMiniShow();el.classList.toggle('show',show);if(!show){el.innerHTML='';return}
   const st=restState(),l=restLeft(),c=restCtx(),P=2*Math.PI*9;
-  el.innerHTML=`<button class="rm-b ${st} ${st==='resting'&&l<=5?'final':''}" onclick="restOpen()" aria-label="Rest timer: ${st==='ready'?'ready for your next set':fmtClock(l)+' left'}, ${H(c.ex)}. Open controls"><svg class="rm-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" class="rc-tr"/><circle cx="12" cy="12" r="9" class="rc-pr" data-rs="ring" data-c="${P.toFixed(2)}" stroke-dasharray="${P.toFixed(2)}" stroke-dashoffset="${(P*(1-restPct())).toFixed(2)}"/></svg><b data-rs="t">${st==='ready'?'Ready':restDigits(l)}</b><span class="rm-x">${st==='paused'?'Paused · ':''}${c.ex!=='Rest'?H(c.ex):(st==='ready'?'Next set':'Rest')}</span>${ic('up',16)}</button>`}
+  el.innerHTML=`<button class="rm-b ${st} ${st==='resting'&&l<=5?'final':''}" onclick="restOpen()" aria-label="${H(restMiniLabel())}"><svg class="rm-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" class="rc-tr"/><circle cx="12" cy="12" r="9" class="rc-pr" data-rs="ring" data-c="${P.toFixed(2)}" stroke-dasharray="${P.toFixed(2)}" stroke-dashoffset="${(P*(1-restPct())).toFixed(2)}"/></svg><b data-rs="t">${st==='ready'?'Ready':restDigits(l)}</b><span class="rm-x">${st==='paused'?'Paused · ':''}${c.ex!=='Rest'?H(c.ex):(st==='ready'?'Next set':'Rest')}</span>${ic('up',16)}</button>`}
+function restMiniLabel(){const st=restState(),l=restLeft(),c=restCtx();return `Rest timer: ${st==='ready'?'ready for your next set':fmtClock(l)+(st==='paused'?' left, paused':' left')}, ${c.ex}. Open controls`}
 function restOpen(){openSheet(`<div data-rsheet>${restCard('sh')}</div>`);stripRender()}
 
 function restRenderAll(){const s=$('rt');if(s)s.innerHTML=restCard('s');const g=$('g-rt');if(g)g.innerHTML=restCard('g');
@@ -85,7 +86,7 @@ function restTick(){const T=ST.timer;if(!T){if(RC_PREV){RC_PREV=null;ST.restRev=
   if(st==='ready'&&T.readyAt&&Date.now()-T.readyAt>180000){ST.timer=null;restChange();return} /* a stale “ready” clears itself */
   const fin=st==='resting'&&l<=5;if(st!==RC_PREV||fin!==RC_FINAL){RC_PREV=st;RC_FINAL=fin;restRenderAll();return}
   const off=1-restPct(),txt=st==='ready'?null:restDigits(l);
-  document.querySelectorAll('[data-rs="t"]').forEach(e=>{const v=e.closest('.rm-b')&&st==='ready'?'Ready':txt;if(v!=null&&e.textContent!==v)e.textContent=v});
+  document.querySelectorAll('[data-rs="t"]').forEach(e=>{const v=e.closest('.rm-b')&&st==='ready'?'Ready':txt;if(v!=null&&e.textContent!==v)e.textContent=v});document.querySelectorAll('.rm-b').forEach(b=>{const L=restMiniLabel();if(b.getAttribute('aria-label')!==L)b.setAttribute('aria-label',L)});
   document.querySelectorAll('[data-rs="ring"]').forEach(e=>{const C=+(e.dataset.c||RING);e.setAttribute('stroke-dashoffset',(C*off).toFixed(2))})}
 setInterval(restTick,250);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){notifShow()}else{notifClose();restPull().then(()=>{restTick();restRenderAll()});wakeSync()}});
@@ -273,8 +274,7 @@ function dailyLine(){const t=todayS(),r=ST.workoutLog[t],s=streakInfo(),tgt=ST.s
 function dailyCard(){const txt=dailyLine(),pool=dailyLine.pool,t=todayS(),r=ST.workoutLog[t];
   const day=new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   let act='';
-  if((pool==='due'||pool==='monday'||pool==='close'||pool==='general'||pool==='comeback')&&r&&r.type!=='rest'&&!r.completed)act=`<button class="dl-act" onclick="startSession('${t}')">${ic('play',13,'fill')}Start ${H(r.name)}</button>`;
-  else if(pool==='risk'||pool==='rest')act=`<button class="dl-act ghost" onclick="openStreak()">${ic('bolt',14)}Check in for today</button>`;
+  if(pool==='risk'||pool==='rest')act=`<button class="dl-act ghost" onclick="openStreak()">${ic('bolt',14)}Check in for today</button>`;
   const D=new Date(t+'T12:00');const wd=D.toLocaleDateString('en-US',{weekday:'short'}),mo=D.toLocaleDateString('en-US',{month:'short'});
   return `<section class="daily" aria-label="Today’s message, ${day}"><div class="dl-cal" aria-hidden="true"><span>${wd}</span><b>${D.getDate()}</b><span>${mo}</span></div><div class="dl-body"><p class="dl-msg">${H(txt)}</p>${act}</div></section>`}
 function becomeLine(){return dailyLine()}

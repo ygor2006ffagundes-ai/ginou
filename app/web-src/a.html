@@ -1045,6 +1045,21 @@ body.locked #undo-t{transform:translateX(-50%) translateY(-14px)}body.locked #un
 .dt-n{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:6px}
 .dash~div .mcard2,#t-progress .mcard2.dm{justify-content:center}
 #t-progress .mcard2 .mbody{width:100%;max-width:340px;height:auto;margin:0 auto;display:block}
+
+/* ---- Home: today first ---- */
+.th{display:flex;flex-direction:column;gap:12px;margin:0 0 18px;padding:14px}
+.th-top{display:flex;gap:12px;align-items:center}
+.th-top .sq56,.th-qs{width:56px;height:56px;border-radius:16px;flex:0 0 auto;overflow:hidden}
+.th-qs{display:inline-flex;align-items:center;justify-content:center;background:var(--soft);color:var(--coral-text)}
+.th-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.th-n{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.th-m{font-size:13px;color:var(--muted);font-weight:600}
+.th-det{flex:0 0 auto}
+.th-go{min-height:50px;font-size:16px}
+.th-prog{display:flex;flex-direction:column;gap:6px}.th-prog span{font-size:12.5px;color:var(--muted);font-weight:650}
+.th-alt{display:flex;justify-content:center;gap:22px;margin-top:-2px}
+@media (pointer:coarse){body.kb .ofoot #rt,body.kb #g-rt,body.kb #rmini{display:none!important}}
+.th .today-tag{background:var(--soft);color:var(--muted);-webkit-backdrop-filter:none;backdrop-filter:none;margin-bottom:2px}
 </style>
 </head>
 <body>
