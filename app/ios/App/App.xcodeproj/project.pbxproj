@@ -19,6 +19,7 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		520960D57287D4A191E6B4C7 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 36B69C73B8D40B8A0DE700A1 /* ActivityKit.framework */; };
 		5ED2C97A930A4092C1E31C05 /* GinouWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADC9033CA64D131B785FCD7C /* GinouWidgets.swift */; };
+		67EEC715CC2E54AA9CCFFA21 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0E0877D857BE8F4F7D6013 /* SceneDelegate.swift */; };
 		6CCF6DE7FFD1BCEF80EFF9C1 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96BF99F654B4DC0C0EB2D56B /* MainViewController.swift */; };
 		8520A623512FC6208C979760 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE2215711769F9935BAD77EB /* WidgetKit.framework */; };
 		9ECB9569D938C2418334B81A /* RestTimerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88EDA0B248CD07EFCBEE1DC1 /* RestTimerPlugin.swift */; };
@@ -77,6 +78,7 @@
 		B6EFE8B89AB8257594C9F63B /* RestShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RestShared.swift; sourceTree = "<group>"; };
 		BADAE8573BD85A9089E7B2EA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
 		BE2215711769F9935BAD77EB /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
+		CA0E0877D857BE8F4F7D6013 /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		E764E9E27212DF6C6FA8E563 /* RestLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RestLiveActivity.swift; sourceTree = "<group>"; };
 		F30776A85E773DE19CA07BDA /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -160,6 +162,7 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				88EDA0B248CD07EFCBEE1DC1 /* RestTimerPlugin.swift */,
 				96BF99F654B4DC0C0EB2D56B /* MainViewController.swift */,
+				CA0E0877D857BE8F4F7D6013 /* SceneDelegate.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -297,6 +300,7 @@
 				6CCF6DE7FFD1BCEF80EFF9C1 /* MainViewController.swift in Sources */,
 				F7A96D2AAB3EFF29377F9787 /* RestShared.swift in Sources */,
 				BF6711B4378BEF38CAE81FAC /* RestIntents.swift in Sources */,
+				67EEC715CC2E54AA9CCFFA21 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -351,7 +355,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RestWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -378,7 +382,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RestWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -444,7 +448,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -495,7 +499,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -512,7 +516,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -534,7 +538,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
