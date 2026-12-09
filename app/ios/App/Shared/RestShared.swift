@@ -100,8 +100,10 @@ public enum RestEngine {
         st?.rev = r
         RestStore.rev = r
         RestStore.save(st)
-        await render(st)
+        if #available(iOS 16.2, *) { await renderActivity(st) }
+        // tell the open app right away; the alert is rescheduled after
         await MainActor.run { NotificationCenter.default.post(name: .ginouRestChanged, object: nil) }
+        scheduleEnd(st)
     }
 
     // ---- from the Ginou web app ----
@@ -111,9 +113,10 @@ public enum RestEngine {
         await render(s)
     }
 
+    /// Lock Screen first (that's what the person is looking at), then the end-of-rest alert.
     static func render(_ s: RestState?) async {
-        scheduleEnd(s)
         if #available(iOS 16.2, *) { await renderActivity(s) }
+        scheduleEnd(s)
     }
 
     /// The "rest over" alert works while the phone is locked: a local notification at the end time.
@@ -150,7 +153,7 @@ public enum RestEngine {
         let content = ActivityContent(state: st, staleDate: s.paused ? nil : st.end)
         if let a = acts.first {
             await a.update(content)
-            for b in acts.dropFirst() { await b.end(nil, dismissalPolicy: .immediate) }
+            if acts.count > 1 { for b in acts.dropFirst() { await b.end(nil, dismissalPolicy: .immediate) } }
         } else if ActivityAuthorizationInfo().areActivitiesEnabled && (s.paused || leftSeconds(s) > 0) {
             _ = try? Activity.request(attributes: RestAttributes(startedAt: Date()), content: content, pushType: nil)
         }
