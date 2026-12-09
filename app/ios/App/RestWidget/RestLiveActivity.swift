@@ -28,13 +28,19 @@ struct Countdown: View {
     var body: some View {
         let p = RestPhase(s, stale: stale)
         let now = Date()
-        if p.ready {
-            Text("Go")
-        } else if p.paused || s.end <= now {
-            Text(clock(s.left))
-        } else {
-            Text(timerInterval: now...s.end, countsDown: true)
+        Group {
+            if p.ready {
+                Text("Go")
+            } else if p.paused || s.end <= now {
+                Text(clock(s.left))
+            } else {
+                Text(timerInterval: now...s.end, countsDown: true)
+            }
         }
+        // +15 / −15 / pause: the digits roll to the new time instead of cross-fading
+        .contentTransition(.numericText())
+        .monospacedDigit()
+        .animation(.snappy(duration: 0.35), value: s.rev)
     }
 }
 
