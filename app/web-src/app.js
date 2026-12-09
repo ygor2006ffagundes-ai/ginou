@@ -350,7 +350,7 @@ function dl(name,content,type){const b=new Blob([content],{type});const u=URL.cr
 
 /* ================= THEME & BOOT ================= */
 const MQ=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
-function applyTheme(){const s=ST.settings.theme;const dark=s==='dark'||(s==='system'&&MQ&&MQ.matches);document.documentElement.setAttribute('data-theme',dark?'dark':'light');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0A0A0C':'#F6F4F1'}
+function applyTheme(){const s=ST.settings.theme;const dark=s==='dark'||(s==='system'&&MQ&&MQ.matches);document.documentElement.setAttribute('data-theme',dark?'dark':'light');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#121212':'#F4F4F2'}
 if(MQ&&MQ.addEventListener)MQ.addEventListener('change',()=>{if(ST.settings.theme==='system')applyTheme()});
 
 /* ---- from d ---- */
