@@ -1537,6 +1537,22 @@ body.locked #undo-t{transform:translateX(-50%) translateY(-14px)}body.locked #un
 @keyframes cpulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.xc-cc.run{animation:none}}
 @media (max-width:360px){.c-clock{font-size:44px}.c-sum{grid-template-columns:1fr 1fr}.c-xg{grid-template-columns:1fr}}
+
+/* ===== Gym time card ===== */
+.gt{padding:16px}
+.gt-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gt-tt{display:flex;align-items:center;gap:7px;font-weight:750;font-size:15px}
+.gt-d{font-size:24px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gt-d.live{color:var(--coral-text)}
+.gt-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.gt-t{position:relative;display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:3px;min-width:0;padding:12px 14px;border-radius:14px;background:var(--soft);cursor:pointer;min-height:64px;justify-content:center}
+.gt-t:focus-within{outline:2px solid var(--coral);outline-offset:2px}
+.gt-l{font-size:12px;font-weight:700;color:var(--muted)}
+.gt-v{font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-t.empty .gt-v{color:var(--coral-text);font-weight:750;font-size:16px}
+.gt-t input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none;font-size:16px}
+.gt-q{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.gt-n{margin-top:10px}
 </style>
 </head>
 <body>
@@ -3386,7 +3402,7 @@ function oSession(){const k=SESS,r=ST.workoutLog[k];if(!r)return otop('closeSess
   if(!totalEx(r))h+='<div class="empty" style="margin-top:16px">No exercises yet.</div>';
   h+=`<button class="btn btn-s btn-sm btn-w" style="margin-top:14px" onclick="openPicker({k:'${k}'})">${ic('plus',16)}Add exercise</button>`;
   h+=`<label class="lbl" style="margin-top:20px">Session notes</label><textarea class="inp" placeholder="How did it feel? Anything to remember next time?" oninput="ST.workoutLog['${k}'].note=this.value;save()">${H(r.note)}</textarea>`;
-  h+=`<div class="card" style="margin-top:14px"><div style="display:flex;align-items:center;gap:7px;font-weight:700">${ic('clock',17)}Gym time</div><div class="row" style="margin-top:6px"><div><label class="lbl" style="margin-top:6px">Arrived</label><input type="time" class="inp" value="${H(r.timeIn)}" onchange="setTime('timeIn',this.value)"></div><div><label class="lbl" style="margin-top:6px">Left</label><input type="time" class="inp" value="${H(r.timeOut)}" onchange="setTime('timeOut',this.value)"></div></div><div class="small" id="sess-dur" style="margin-top:8px">${durTxt(r)}</div></div>${r.completed?'':`<button class="btn btn-d btn-sm btn-w" style="margin-top:18px" onclick="discardSheet()">${ic('trash',16)}Discard workout</button>`}</div>`;
+  h+=`${gymCard(r,k)}${r.completed?'':`<button class="btn btn-d btn-sm btn-w" style="margin-top:18px" onclick="discardSheet()">${ic('trash',16)}Discard workout</button>`}</div>`;
   h+=`<div class="ofoot sh-foot"><div id="rt">${timerHTML()}</div>${r.completed?`<button class="btn btn-s btn-w" onclick="reopen('${k}')">Mark as not completed</button>`:totalEx(r)?`<button class="btn btn-s btn-w sh-guided" onclick="openGuided()">${ic('play',15,'fill')}Guided mode</button>`:''}</div>`;
   xcMeasure();return h}
 /* keep the header's "now" line fresh after each set */
@@ -3880,6 +3896,22 @@ EX_LIB.push(
  {name:"Outdoor walk",muscle:"Cardio",equip:"None",instr:["Walk at a pace where you can still talk.","Swing your arms naturally.","Log the distance from your phone or watch when you finish."],tip:"Hills count: add the elevation if you know it."},
  {name:"Swimming",muscle:"Cardio",equip:"Pool",instr:["Warm up with a few easy laps.","Swim your main set at a steady pace.","Cool down with an easy lap or two."],tip:"Laps × pool length gives the distance."}
 );
+
+/* ---- Gym time card (workout screen, new and past workouts) ----
+   Arrived / Left come from what you typed, or from when the workout was started and finished. */
+function hmOf(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return'';return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function clock12(hm){if(!hm)return'';const [h,m]=hm.split(':').map(Number);const d=new Date(2000,0,1,h,m);return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
+function gymTimes(r,k){const tin=r.timeIn||hmOf(r.startedAt),tout=r.timeOut||(r.endedAt?hmOf(r.endedAt):'');const live=!r.completed&&!!(r.startedAt||r.timeIn)&&!tout;
+  let sec=0;if(tin&&tout)sec=durMins(tin,tout)*60;else if(live)sec=elapsedSec(r,k);return{tin,tout,live,sec,typed:{in:!!r.timeIn,out:!!r.timeOut}}}
+function gymDurTxt(sec,live){if(!sec)return'—';if(live)return fmtClock(sec);const m=Math.round(sec/60);const h=Math.floor(m/60);return h?`${h}h ${String(m%60).padStart(2,'0')}m`:`${m} min`}
+function gymCard(r,k){const g=gymTimes(r,k);const note=g.live?'Running since you started. Left fills in when you finish.':g.tin&&g.tout?(r.completed?'Time in the gym for this workout.':'Time in the gym.'):g.tin?'Left fills in when you finish.':'Tap Arrived to add your arrival time.';
+  const tile=(f,lab,v)=>`<label class="gt-t ${v?'':'empty'}"><span class="gt-l">${lab}</span><span class="gt-v">${v?clock12(v):f==='timeOut'&&g.live?'In progress':'Add'}</span><input type="time" value="${H(v||'')}" aria-label="${lab} time" onchange="setTime('${f}',this.value)"></label>`;
+  return `<div class="card gt" style="margin-top:14px"><div class="gt-h"><span class="gt-tt">${ic('clock',17)}Gym time</span><span class="gt-d ${g.live?'live':''}" id="gt-dur">${gymDurTxt(g.sec,g.live)}</span></div>
+  <div class="gt-g">${tile('timeIn','Arrived',g.tin)}${tile('timeOut','Left',g.tout)}</div>
+  ${!r.completed&&!g.tout?`<div class="gt-q">${!g.tin?`<button class="chip" onclick="setTime('timeIn',hmOf(new Date().toISOString()));upd()">Arrived now</button>`:''}${g.tin?`<button class="chip" onclick="setTime('timeOut',hmOf(new Date().toISOString()));upd()">Left now</button>`:''}</div>`:''}
+  <div class="small gt-n" id="sess-dur">${note}</div></div>`}
+const _setTime=setTime;setTime=function(f,v){const r=ST.workoutLog[SESS];if(r&&f==='timeOut'&&v&&!r.timeIn&&r.startedAt)r.timeIn=hmOf(r.startedAt);_setTime(f,v);const c=document.querySelector('.gt');if(c&&r){const x=document.createElement('div');x.innerHTML=gymCard(r,SESS);c.replaceWith(x.firstElementChild)}};
+setInterval(()=>{const el=document.getElementById('gt-dur');if(!el||!SESS||!ST.workoutLog[SESS])return;const g=gymTimes(ST.workoutLog[SESS],SESS);if(g.live)el.textContent=gymDurTxt(g.sec,true)},1000);
 
 /* ================= BOOT ================= */
 load();try{trackMigrate()}catch(_){};ST.exVideos=ST.exVideos||{};ST.settings=Object.assign({},SET_DEF,ST.settings);applyTheme();

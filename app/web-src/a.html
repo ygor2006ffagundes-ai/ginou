@@ -1537,6 +1537,22 @@ body.locked #undo-t{transform:translateX(-50%) translateY(-14px)}body.locked #un
 @keyframes cpulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.xc-cc.run{animation:none}}
 @media (max-width:360px){.c-clock{font-size:44px}.c-sum{grid-template-columns:1fr 1fr}.c-xg{grid-template-columns:1fr}}
+
+/* ===== Gym time card ===== */
+.gt{padding:16px}
+.gt-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gt-tt{display:flex;align-items:center;gap:7px;font-weight:750;font-size:15px}
+.gt-d{font-size:24px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gt-d.live{color:var(--coral-text)}
+.gt-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.gt-t{position:relative;display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:3px;min-width:0;padding:12px 14px;border-radius:14px;background:var(--soft);cursor:pointer;min-height:64px;justify-content:center}
+.gt-t:focus-within{outline:2px solid var(--coral);outline-offset:2px}
+.gt-l{font-size:12px;font-weight:700;color:var(--muted)}
+.gt-v{font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-t.empty .gt-v{color:var(--coral-text);font-weight:750;font-size:16px}
+.gt-t input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none;font-size:16px}
+.gt-q{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.gt-n{margin-top:10px}
 </style>
 </head>
 <body>
