@@ -1814,6 +1814,53 @@ button.gt-t{border:0;font:inherit;color:inherit;width:100%}
 @media (prefers-contrast:more){.mm-p.sel{stroke-width:7}}
 @media (min-width:700px){.mm-list{grid-template-columns:repeat(3,1fr)}}
 .mm-sh-h{padding-right:56px}
+
+/* ===================== LIQUID GLASS PASS =====================
+   Glass only on the functional layer: bars, floating controls, chips, segmented controls, sheets, toasts.
+   Content (cards, lists, text) stays solid for legibility. Primary actions keep the orange→amber tint. */
+:root{--lg-blur:blur(24px) saturate(1.8);
+ --lg-bar:rgba(246,245,243,.72);--lg-ctl:rgba(255,255,255,.62);--lg-ctl-strong:rgba(255,255,255,.86);--lg-thumb:rgba(255,255,255,.95);
+ --lg-brd:rgba(17,17,17,.08);--lg-hi:rgba(255,255,255,.95);--lg-sh:0 8px 24px -12px rgba(20,20,30,.28),0 1px 2px rgba(20,20,30,.06);--lg-track:rgba(17,17,17,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-bar:rgba(18,18,20,.66);--lg-ctl:rgba(44,44,48,.55);--lg-ctl-strong:rgba(44,44,48,.82);--lg-thumb:rgba(72,72,78,.75);--lg-brd:rgba(255,255,255,.10);--lg-hi:rgba(255,255,255,.12);--lg-sh:0 10px 28px -12px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.3);--lg-track:rgba(255,255,255,.06)}}
+:root[data-theme="dark"]{--lg-bar:rgba(18,18,20,.66);--lg-ctl:rgba(44,44,48,.55);--lg-ctl-strong:rgba(44,44,48,.82);--lg-thumb:rgba(72,72,78,.75);--lg-brd:rgba(255,255,255,.10);--lg-hi:rgba(255,255,255,.12);--lg-sh:0 10px 28px -12px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.3);--lg-track:rgba(255,255,255,.06)}
+/* bars */
+.otop{background:var(--lg-bar);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-bottom:.5px solid var(--lg-brd);box-shadow:none}
+.ofoot{background:var(--lg-bar);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-top:.5px solid var(--lg-brd);box-shadow:inset 0 1px 0 var(--lg-hi)}
+/* floating round buttons */
+.icon-btn,.ob{background:var(--lg-ctl);border:.5px solid var(--lg-brd);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 var(--lg-hi),var(--lg-sh);color:var(--text)}
+.icon-btn:active,.ob:active{transform:scale(.94)}
+/* segmented controls: translucent track + raised glass thumb */
+.seg{background:var(--lg-track);border:.5px solid var(--lg-brd);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.seg button.on{background:var(--lg-thumb);color:var(--text);box-shadow:inset 0 1px 0 var(--lg-hi),0 2px 8px -2px rgba(0,0,0,.25),0 0 0 .5px var(--lg-brd)}
+/* chips */
+.chip{background:var(--lg-ctl);border:.5px solid var(--lg-brd);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 var(--lg-hi);color:var(--text)}
+.chip.on{background:linear-gradient(135deg,#F59E0B,#EA6113);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -8px rgba(234,97,19,.8)}
+/* primary actions: liquid highlight on the tint */
+.btn-p{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 24px -12px rgba(234,97,19,.75)}
+/* compact rest pill in the workout footer */
+.rcc{background:var(--lg-ctl-strong);border:.5px solid var(--lg-brd);border-radius:999px;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 var(--lg-hi),var(--lg-sh)}
+.rcc .cap-b{background:var(--lg-ctl);border:.5px solid var(--lg-brd);box-shadow:inset 0 1px 0 var(--lg-hi)}
+.rcc .cap-b.solid{background:linear-gradient(135deg,#F59E0B,#EA6113);color:#fff;border-color:transparent}
+/* floating rest mini bar (outside the workout) */
+.rm-b{background:var(--lg-ctl-strong);border:.5px solid var(--lg-brd);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 var(--lg-hi),var(--lg-sh)}
+/* toasts */
+.toast{background:var(--lg-ctl-strong);color:var(--text);border:.5px solid var(--lg-brd);border-radius:999px;padding:11px 18px;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 var(--lg-hi),0 14px 34px -14px rgba(0,0,0,.55)!important;top:calc(env(safe-area-inset-top) + 70px)!important}
+/* sheets & pickers share one glass recipe */
+.sheet-p,.pk-sheet{background:var(--lg-ctl-strong);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-top:.5px solid var(--lg-brd);box-shadow:inset 0 1px 0 var(--lg-hi),0 -12px 40px -20px rgba(0,0,0,.45)}
+.g-foot{background:var(--lg-ctl-strong);border:.5px solid var(--lg-brd);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 var(--lg-hi),var(--lg-sh)}
+.rk.glass{background:var(--lg-ctl-strong);border:.5px solid var(--lg-brd);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 var(--lg-hi),var(--lg-sh)}
+.rk-b{background:var(--lg-ctl);border:.5px solid var(--lg-brd);box-shadow:inset 0 1px 0 var(--lg-hi)}
+/* accessibility fallbacks: system frosts nothing for the web, so go solid */
+@media (prefers-reduced-transparency:reduce){
+ .otop,.ofoot,.icon-btn,.ob,.chip,.rcc,.rm-b,.toast,.sheet-p,.pk-sheet,.g-foot,.rk.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .otop,.ofoot{background:var(--bg)}.icon-btn,.ob,.chip:not(.on),.rcc,.rm-b,.toast,.sheet-p,.pk-sheet,.g-foot,.rk.glass{background:var(--card)}}
+@media (prefers-contrast:more){.otop,.ofoot,.icon-btn,.ob,.chip,.seg,.rcc,.rm-b,.toast,.sheet-p,.g-foot,.rk.glass{border-color:var(--text)!important}.seg button.on{box-shadow:0 0 0 1.5px var(--text)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.otop,.ofoot{background:var(--bg)}.icon-btn,.ob,.chip:not(.on),.rcc,.rm-b,.toast,.sheet-p,.pk-sheet,.g-foot{background:var(--card)}}
+
+#undo-t{background:var(--lg-ctl-strong);color:var(--text);border:.5px solid var(--lg-brd);border-radius:999px;padding:6px 6px 6px 16px;-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 var(--lg-hi),0 14px 34px -14px rgba(0,0,0,.55)}
+#undo-t button{min-height:36px;border-radius:999px;padding:0 14px;background:rgba(234,97,19,.14)}
+@media (prefers-reduced-transparency:reduce){#undo-t{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){#undo-t{border-color:var(--text)}}
 </style>
 </head>
 <body>
