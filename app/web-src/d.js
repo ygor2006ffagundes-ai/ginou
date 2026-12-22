@@ -171,7 +171,7 @@ function rProgress(){rProgress0();const el=$('t-progress');const head=el.querySe
     h=daPeriodBar(R)+`<div class="dcmp small">Changes compare with ${daCmpTxt(R)}.</div><div class="dgrid">${daRingsCard(R,g)}${daInsightsCard(R)}</div>${daTiles(R,S,P,ser)}`}
   const box=document.createElement('div');box.className='dash';box.innerHTML=h;
   if(old&&old.classList.contains('card'))old.replaceWith(box);else head.after(box);
-  if(any){const s2=el.querySelector('.stats2');const after=document.createElement('div');after.innerHTML=rtSection()+daExSection(R)+muscleSection(R.a,R.end,R.label).replace(/<ul class="mlist">[\s\S]*?<\/ul>/,'').replace(/<div class="small" style="margin-top:6px">Number = [\s\S]*?<\/div>/,'')+daMuscleTable(R);(s2||box).after(after);
+  if(any){const s2=el.querySelector('.stats2');const after=document.createElement('div');after.innerHTML=rtSection()+daExSection(R)+muscleSection(R.a,R.end,R.label,R.pa,R.pb)+daMuscleTable(R);(s2||box).after(after);
     const box2=document.createElement('div');box2.innerHTML=milestonesSection();const sp=el.querySelector('#power');(sp||after).after(box2)}
   requestAnimationFrame(()=>{el.querySelectorAll('.dr-f').forEach(c=>{c.getBoundingClientRect();c.style.strokeDashoffset=c.dataset.off});if(typeof countUp==='function')countUp(box)})}
 

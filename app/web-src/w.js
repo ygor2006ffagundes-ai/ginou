@@ -370,3 +370,68 @@ restCard=function(where){const T=ST.timer;if(!T)return'';if(where==='g'||(where=
   <div class="rk-ctl"><button class="rk-b" onclick="restAdj(-${step})" aria-label="${step} seconds less">−${step}</button><button class="rk-pp" onclick="restToggle()" aria-label="${T.paused?'Resume':'Pause'}">${T.paused?ic('play',22,'fill'):ic('pause',22)}</button><button class="rk-b" onclick="restAdj(${step})" aria-label="${step} seconds more">+${step}</button></div>
   <div class="rk-ctl two"><button class="rk-b" onclick="restMore()">More</button><button class="rk-b" onclick="restSkip()">Skip rest</button></div>
   ${where==='sh'&&T.k&&ST.workoutLog[T.k]?`<button class="rk-b wide" onclick="closeSheet();startSession('${T.k}')">${ic('dumbbell',16)}Open workout</button>`:''}</div>`};
+
+/* ===================== MUSCLE MAP (Progress · Sets per muscle) =====================
+   Artwork: assets/muscle-map/body.png (supplied, unchanged) + SVG masks in the same 1254×1254 space.
+   Masks are the left half of each figure; each is mirrored around its figure's centerline (x=330 front, x=927 back).
+   Map region → Ginou muscle id (REGIONS):
+     Chest→Chest · Shoulders→Shoulders · Biceps→Biceps · Triceps→Triceps · Forearms→Forearms
+     Abs + Obliques→Core · Upper back + Lats + Lower back→Back (one Back total, no invented sub-totals)
+     Glutes→Glutes · Quads→Quads · Hamstrings→Hamstrings · Calves→Calves · Adductors→Hips   */
+const MM_REG=[
+['Chest','Chest',330,'M327 235 Q325 216 257 220 Q217 252 215 293 Q240 351 314 325 Q334 319 327 235Z'],
+['Shoulders','Shoulders',330,'M250 226 C208 199 145 244 157 321 Q179 299 209 293 Q220 251 250 226Z'],
+['Shoulders','Shoulders',927,'M849 231 C811 191 747 249 752 311 Q767 292 799 287 Q831 267 849 231Z'],
+['Biceps','Biceps',330,'M208 301 Q164 317 143 389 Q149 438 176 411 Q221 344 208 301Z'],
+['Forearms','Forearms',330,'M131 395 Q102 419 91 468 L60 560 L88 574 Q119 525 147 495 Q167 459 171 423 Q142 439 131 395Z'],
+['Forearms','Forearms',927,'M722 401 Q696 427 684 486 L658 568 L684 577 Q718 522 743 495 Q763 469 771 418 Q746 460 722 401Z'],
+['Abs','Core',330,'M326 329 Q298 332 276 352 Q282 392 282 424 Q281 490 307 523 L327 524Z'],
+['Obliques','Core',330,'M230 350 Q252 382 239 446 Q229 486 294 516 Q273 472 273 409Z'],
+['Quads','Quads',330,'M204 643 Q186 733 216 802 Q239 767 260 811 Q294 796 294 738 L281 652 Q246 640 204 643Z'],
+['Adductors','Hips',330,'M289 654 L324 661 Q316 702 302 733Z'],
+['Calves','Calves',330,'M200 858 Q186 880 186 915 Q188 948 200 966 Q210 940 212 905 Q211 878 200 858Z M258 872 Q272 895 272 925 Q270 952 260 968 Q248 945 247 915 Q248 890 258 872Z'],
+['Upper back','Back',927,'M889 173 L818 213 Q866 214 924 349 L924 231Z M852 236 Q829 273 803 293 Q819 337 882 304Z'],
+['Lats','Back',927,'M814 322 Q830 342 884 308 L912 355 L882 422 Q835 398 814 322Z'],
+['Lower back','Back',927,'M888 425 L920 358 L923 493 L912 493Z'],
+['Triceps','Triceps',927,'M796 295 Q744 308 733 392 Q740 460 771 411 Q819 347 796 295Z'],
+['Glutes','Glutes',927,'M922 503 Q832 495 827 529 L814 590 Q848 638 913 617 Q928 609 922 503Z'],
+['Hamstrings','Hamstrings',927,'M801 644 Q785 725 815 807 Q847 784 866 852 Q885 796 899 655Z'],
+['Adductors','Hips',927,'M906 654 L922 659 L898 737Z'],
+['Calves','Calves',927,'M816 839 C763 903 765 975 799 1002 Q817 1017 827 978 Q866 1020 865 930 Q861 879 845 850Z']];
+const MM_COL=['#8A3F22','#C9501C','#EA6113','#F59E0B'];
+/* totals: each completed working set counts once per primary muscle (secondary kept separate, half weight shown as +n). Cardio never counts. */
+function mmTotals(a,b){const P={},S={},EX={},DAYS={};let unmapped=0;REGIONS.forEach(m=>{P[m]=0;S[m]=0;EX[m]={};DAYS[m]=new Set()});
+  if(a)Object.keys(ST.workoutLog).forEach(k=>{if(k<a||k>b)return;const r=ST.workoutLog[k];if(!r||!Array.isArray(r.sections))return;r.sections.forEach(s=>(s.exs||[]).forEach(e=>{if(isCardio(e))return;
+    const n=(e.sets||[]).filter(x=>x&&x.done&&x.t!=='warm').length;if(!n)return;const mm=exMuscles(e.n)||{prim:[],sec:[]};const prim=[...new Set(mm.prim||[])].filter(m=>P[m]!=null);const sec=[...new Set(mm.sec||[])].filter(m=>P[m]!=null&&prim.indexOf(m)<0);
+    if(!prim.length&&!sec.length){unmapped+=n;return}
+    prim.forEach(m=>{P[m]+=n;DAYS[m].add(k);const x=EX[m][e.n]=EX[m][e.n]||{n:0,last:k};x.n+=n;if(k>x.last)x.last=k});sec.forEach(m=>{S[m]+=n/2})}))});
+  return{P,S,EX,DAYS,unmapped}}
+function mmWeeks(a,b){const end=Math.min(pd(b),pd(todayS()));return Math.max(1,Math.round(((end-pd(a))/864e5+1)/7))}
+function mmThr(a,b){const k=mmWeeks(a,b);return[3,7,11].map(x=>Math.round(x*k))}
+function mmLevel(v,T){return!v?-1:v<=T[0]?0:v<=T[1]?1:v<=T[2]?2:3}
+let MM=null;
+function muscleSection(a,b,lab,pa,pb){if(!pa){const pr=typeof DP!=='undefined'&&DP.id?null:(typeof prevRange==='function'&&typeof PRG!=='undefined'?prevRange(PRG,a,b):null);if(pr){pa=pr[0];pb=pr[1]}}
+  const T=mmTotals(a,b),PV=pa?mmTotals(pa,pb):null,TH=mmThr(a,b);MM={a,b,lab,T,PV,TH};const tot=REGIONS.reduce((s,m)=>s+T.P[m],0);
+  let h=`<div class="sec"><div class="h2">Sets per muscle</div><span class="small">${lab}</span></div>`;
+  if(!tot&&!REGIONS.some(m=>T.S[m]))return h+`<div class="empty">No working sets logged in this period.${T.unmapped?` ${T.unmapped} set${T.unmapped===1?'':'s'} came from exercises without muscle information.`:''}</div>`;
+  const lvl=m=>mmLevel(T.P[m],TH);
+  const paths=MM_REG.map(([sub,m,x,d])=>{const L=lvl(m);const only2=L<0&&T.S[m]>0;return [0,1].map(mi=>`<path d="${d}"${mi?` transform="translate(${2*x} 0) scale(-1 1)"`:''} data-m="${m}" class="mm-p ${L>=0?'l'+L:only2?'l2nd':'l0n'} ${MSEL===m?'sel':''}" onclick="mmSel('${m}')"><title>${sub}</title></path>`).join('')}).join('');
+  const order=REGIONS.slice().sort((x,y)=>T.P[y]-T.P[x]||T.S[y]-T.S[x]||REGIONS.indexOf(x)-REGIONS.indexOf(y));
+  h+=`<div class="card mm-card"><div class="mm-stage"><div class="mm-map"><img src="assets/muscle-map/body.png" alt="" width="1254" height="1254" decoding="async"><svg viewBox="0 0 1254 1254" class="mm-svg" aria-hidden="true">${paths}</svg></div>
+  <div class="mm-views" aria-hidden="true"><span>Front</span><span>Back</span></div></div>
+  <div class="mm-scale" role="img" aria-label="Colour scale: ${['1 to '+TH[0],(TH[0]+1)+' to '+TH[1],(TH[1]+1)+' to '+TH[2],(TH[2]+1)+' or more'].join(', ')} sets">${[['0',null],['1–'+TH[0],0],[(TH[0]+1)+'–'+TH[1],1],[(TH[1]+1)+'–'+TH[2],2],[(TH[2]+1)+'+',3]].map(([l,i])=>`<span><i style="background:${i==null?'var(--mm-zero)':MM_COL[i]}"></i>${l}</span>`).join('')}</div>
+  <div class="mm-note small">Sets in ${H(lab.toLowerCase())}${mmWeeks(a,b)>1?` · scale grows with the ${mmWeeks(a,b)} weeks shown`:''}</div>
+  <output class="mm-out" aria-live="polite">${MSEL?mmOut(MSEL):''}</output>
+  <div class="mm-list" role="group" aria-label="Muscles">${order.map(m=>{const L=lvl(m);return `<button class="mm-b ${MSEL===m?'on':''}" data-m="${m}" aria-pressed="${MSEL===m}" onclick="mmSel('${m}')"><i style="background:${L>=0?MM_COL[L]:'var(--mm-zero)'}"></i><span>${m}</span><b>${T.P[m]}</b>${T.S[m]?`<em>+${Math.round(T.S[m]*10)/10}</em>`:''}</button>`}).join('')}</div></div>`;
+  h+=`<div class="small" style="margin-top:6px">Colour shows completed working sets where it’s a main muscle. “+” is an estimate from sets where it helps (half a set each). Not recovery, injury risk or growth.${T.unmapped?` ${T.unmapped} set${T.unmapped===1?'':'s'} from exercises without muscle information aren’t shown.`:''}</div>`;
+  return h}
+function mmOut(m){if(!MM)return'';const v=MM.T.P[m];return `${m} · ${v} set${v===1?'':'s'}`}
+function mmSel(m){MSEL=m;document.querySelectorAll('.mm-p').forEach(p=>p.classList.toggle('sel',p.dataset.m===m));document.querySelectorAll('.mm-b').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const o=document.querySelector('.mm-out');if(o)o.textContent=mmOut(m);mmSheet(m)}
+function mmSheet(m){if(!MM)return;const T=MM.T,v=T.P[m],s=T.S[m],pv=MM.PV?MM.PV.P[m]:null;const ex=Object.entries(T.EX[m]).sort((x,y)=>y[1].n-x[1].n);
+  const d=pv==null?'':v===pv?'Same as the previous period':`${v>pv?'+':'−'}${Math.abs(v-pv)} vs the previous period (${pv})`;
+  const subs=[...new Set(MM_REG.filter(r=>r[1]===m).map(r=>r[0]))];
+  openSheet(`<div class="mm-sh"><div class="mm-sh-h"><div><div class="sh-t">${m}</div>${subs.length>1||subs[0]!==m?`<div class="sh-s">${subs.join(' · ')}${m==='Back'?' · one total for the whole back':''}</div>`:''}</div><div class="mm-sh-n"><b>${v}</b><span>set${v===1?'':'s'}</span></div></div>
+  <div class="mm-sh-meta">${d?`<span class="${pv!=null&&v>pv?'up':''}">${d}</span>`:''}${s?`<span>+${Math.round(s*10)/10} estimated from helper sets</span>`:''}<span>${MM.lab}</span></div>
+  ${ex.length?`<div class="cap" style="margin:14px 0 6px">Exercises</div><div class="mm-ex">${ex.map(([n,x])=>`<button class="mm-exb" onclick="closeSheet();openEx(${J(n)})"><span><b>${H(n)}</b><small>Last ${sDate(x.last)}</small></span><span class="mm-exn">${x.n}${ic('chev',15)}</span></button>`).join('')}</div>`:`<div class="small" style="margin-top:12px">${v?'':'No sets for this muscle in this period.'}</div>`}</div>`)}
+/* names like "Calf raise" fell back to the broad Legs group (counted as Quads); map calf work to Calves */
+const _exMuscles=exMuscles;exMuscles=function(n){const k=String(n||'').toLowerCase();if(/\bcalf|\bcalves/.test(k)&&!MEDIA_L[k]&&!PRIM_EXTRA[k]){const c=customEx(n);if(!(c&&c.meta&&(c.meta.prim||[]).length))return{prim:['Calves'],sec:[]}}return _exMuscles(n)};
