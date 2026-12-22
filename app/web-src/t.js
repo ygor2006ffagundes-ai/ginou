@@ -266,7 +266,7 @@ function hmOf(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return'';r
 function clock12(hm){if(!hm)return'';const [h,m]=hm.split(':').map(Number);const d=new Date(2000,0,1,h,m);return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 function gymTimes(r,k){const tin=r.timeIn||hmOf(r.startedAt),tout=r.timeOut||(r.endedAt?hmOf(r.endedAt):'');const live=!r.completed&&!!(r.startedAt||r.timeIn)&&!tout;
   let sec=0;if(tin&&tout)sec=durMins(tin,tout)*60;else if(live)sec=elapsedSec(r,k);return{tin,tout,live,sec,typed:{in:!!r.timeIn,out:!!r.timeOut}}}
-function gymDurTxt(sec,live){if(!sec)return'—';if(live)return fmtClock(sec);const m=Math.round(sec/60);const h=Math.floor(m/60);return h?`${h}h ${String(m%60).padStart(2,'0')}m`:`${m} min`}
+function gymDurTxt(sec,live){if(!sec)return'—';if(live&&sec<36000)return fmtClock(sec);const m=Math.round(sec/60);const h=Math.floor(m/60);return h?`${h}h ${String(m%60).padStart(2,'0')}m`:`${m} min`}
 function gymCard(r,k){const g=gymTimes(r,k);const note=g.live?'Running since you started. Left fills in when you finish.':g.tin&&g.tout?(r.completed?'Time in the gym for this workout.':'Time in the gym.'):g.tin?'Left fills in when you finish.':'Tap Arrived to add your arrival time.';
   const tile=(f,lab,v)=>`<label class="gt-t ${v?'':'empty'}"><span class="gt-l">${lab}</span><span class="gt-v">${v?clock12(v):f==='timeOut'&&g.live?'In progress':'Add'}</span><input type="time" value="${H(v||'')}" aria-label="${lab} time" onchange="setTime('${f}',this.value)"></label>`;
   return `<div class="card gt" style="margin-top:14px"><div class="gt-h"><span class="gt-tt">${ic('clock',17)}Gym time</span><span class="gt-d ${g.live?'live':''}" id="gt-dur">${gymDurTxt(g.sec,g.live)}</span></div>
