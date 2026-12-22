@@ -136,7 +136,7 @@ function exRestClear(n){if(ST.exRest)delete ST.exRest[n];save();rProfile()}
 function restSetHTML(){const se=ST.settings,step=restStep(),vib='vibrate' in navigator,wl='wakeLock' in navigator,ex=ST.exRest||{},ek=Object.keys(ex).sort();
   const row=(l,s,ctl)=>`<div class="set-r"><span class="set-l">${l}${s?`<div class="small" style="font-weight:500">${s}</div>`:''}</span>${ctl}</div>`;
   return `<div class="sgroup">Rest timer</div><div class="set">
-  ${row('Default rest','Starts after each completed set',`<div class="stepper"><button onclick="setRestDur(-15)" aria-label="Shorter rest">${ic('down',18)}</button><b style="min-width:44px">${fmtSec(se.rest||90)}</b><button onclick="setRestDur(15)" aria-label="Longer rest">${ic('up',18)}</button></div>`)}
+  ${row('Default rest','Starts after each completed set',`<div class="stepper"><button onclick="setRestDur(-15)" aria-label="Shorter rest">${ic('down',18)}</button><button class="st-v" onclick="restDefPick()" aria-label="Default rest ${fmtSec(se.rest||90)}. Change">${fmtSec(se.rest||90)}</button><button onclick="setRestDur(15)" aria-label="Longer rest">${ic('up',18)}</button></div>`)}
   ${row('Adjust by','For the − and + buttons',`<div class="seg seg-sm" role="group" aria-label="Adjust by">${[10,15,30].map(v=>`<button class="${step===v?'on':''}" aria-pressed="${step===v}" onclick="ST.settings.restStep=${v};save();rProfile()">${v} s</button>`).join('')}</div>`)}
   ${row('Start automatically','',tg(se.autoRest!==false,"ST.settings.autoRest=v;save()",'Start rest timer automatically'))}
   ${row('Sound when rest ends','A short chime',tg(rset('restSound'),"ST.settings.restSound=v;save();if(v){audioUnlock();setTimeout(chime,60)}",'Sound when rest ends'))}

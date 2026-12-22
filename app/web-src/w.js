@@ -14,7 +14,7 @@
      unclassified – everything Ginou can't place for sure
    Enclosing totals (never added to the parts): Gym time (arrived → left) and Workout (start → finish). */
 
-const TCAT={active:'Strength sets',cardio:'Cardio',sched:'Rest',ext:'Extra rest',wait:'Waiting for equipment',trans:'Changing exercise',paused:'Paused',prep:'Preparation',unclassified:'Not classified'};
+const TCAT={active:'Strength sets',cardio:'Cardio',sched:'Planned rest',ext:'Extra rest',wait:'Waiting for equipment',trans:'Changing exercise',paused:'Paused',prep:'Preparation',unclassified:'Not classified'};
 const TCAT_ORDER=['active','cardio','sched','ext','wait','trans','paused','prep','unclassified'];
 const tms=x=>x==null||x===''?null:typeof x==='number'?x:(isNaN(+x)?Date.parse(x):+x);
 const nowMs=()=>Date.now();
@@ -68,7 +68,7 @@ function pkReset(){PK.sec=Math.max(0,Math.round(PK.orig||0));pkSync(true);pkRead
 /* typed entry: "9:25", "9:25 pm", "2125", "25:00", "45 min", "1h 5m", "90s" */
 function pkTyped(txt){if(!PK)return;const s=String(txt||'').trim().toLowerCase();if(!s){pkReadout();return}
   if(PK.kind==='time'){const m=s.match(/^(\d{1,2})(?::|\.|h)?(\d{2})?\s*(a|am|p|pm)?$/);if(!m){pkReadout();return}let h=+m[1],mi=m[2]?+m[2]:0;const ap=m[3];if(ap){if(h>12){pkReadout();return}h=h%12+(ap[0]==='p'?12:0)}else if(!m[2]&&s.length>=3){pkReadout();return}if(h>23||mi>59){pkReadout();return}PK.h=h;PK.m=mi}
-  else{let sec=null;let m;if((m=s.match(/^(\d+):(\d{1,2}):(\d{1,2})$/)))sec=+m[1]*3600+ +m[2]*60+ +m[3];else if((m=s.match(/^(\d+):(\d{1,2})$/)))sec=+m[1]*60+ +m[2];else{let t=0,any=false;s.replace(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?)\b/g,(_,n,u)=>{any=true;t+=+n*(u[0]==='h'?3600:u[0]==='m'?60:1)});if(any)sec=Math.round(t);else if(/^\d+(\.\d+)?$/.test(s))sec=Math.round(+s*60)}
+  else{let sec=null;let m;if((m=s.match(/^(\d+):(\d{1,2}):(\d{1,2})$/)))sec=+m[1]*3600+ +m[2]*60+ +m[3];else if((m=s.match(/^(\d+):(\d{1,2})$/)))sec=+m[1]*60+ +m[2];else{let t=0,any=false;s.replace(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?)\b/g,(_,n,u)=>{any=true;t+=+n*(u[0]==='h'?3600:u[0]==='m'?60:1)});if(any)sec=Math.round(t);else if(/^\d+(\.\d+)?$/.test(s))sec=Math.round(+s*(PK.o.maxH===0&&+s>=15?1:60))}
     if(sec==null){pkReadout();return}const max=PK.o.maxSec||((PK.o.maxH==null?5:PK.o.maxH)*3600+3599);PK.sec=Math.max(0,Math.min(max,sec))}
   pkSync(true);pkReadout()}
 function pkClose(){const el=$('pk');if(el){el.classList.remove('show');el.innerHTML=''}document.body.classList.remove('pk-open');PK=null}
@@ -82,8 +82,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PK){e.stopPropagati
 function rClosePart(T,at){const o=T.open;if(!o)return;T.parts=T.parts||[];const a=o.a;if(at>a){if(o.cat==='sched'){const e=T.end;if(at<=e)T.parts.push({cat:'sched',a,b:at});else if(a>=e)T.parts.push({cat:'ext',a,b:at});else{T.parts.push({cat:'sched',a,b:e});T.parts.push({cat:'ext',a:e,b:at})}}else T.parts.push({cat:o.cat,a,b:at})}T.open=null}
 function restOpenPart(T,cat,at){T.open={cat,a:at}}
 function restOver(){const T=ST.timer;if(!T||T.paused)return 0;return Math.max(0,Math.floor((nowMs()-T.end)/1000))}
-function restRecord(T,how,at){const P=(T.parts||[]).slice();const sum=c=>P.filter(p=>p.cat===c).reduce((s,p)=>s+(p.b-p.a)/1000,0);
-  if(how==='auto')P.forEach(p=>{if(p.cat==='ext')p.cat='unclassified'});
+function restRecord(T,how,at){const P=(T.parts||[]).filter(p=>p.a<at).map(p=>({cat:p.cat,a:p.a,b:Math.min(p.b,at)}));const sum=c=>P.filter(p=>p.cat===c).reduce((s,p)=>s+(p.b-p.a)/1000,0);
+  if(how==='auto')P.forEach(p=>{if(p.cat==='ext')p.cat='unclassified'});if(how==='corrected'){const T0=P.length?P[0].a:at;P.length=0;const pe=Math.min(at,T.end);if(pe>T.start)P.push({cat:'sched',a:T.start,b:pe});if(at>T.end)P.push({cat:'ext',a:T.end,b:at})}
   return{start:T.start,end:at,plan:T.plan,parts:P,sched:Math.round(sum('sched')),ext:how==='auto'?0:Math.round(sum('ext')),wait:Math.round(sum('wait')),paused:Math.round(sum('paused')),unk:Math.round(P.filter(p=>p.cat==='unclassified').reduce((s,p)=>s+(p.b-p.a)/1000,0)),how}}
 function restClose(how,at){const T=ST.timer;if(!T)return null;at=at==null?nowMs():at;if(!T.start){return null}rClosePart(T,at);const rec=restRecord(T,how,at);
   const r=T.k&&ST.workoutLog[T.k];const e=r&&r.sections[T.si]&&r.sections[T.si].exs[T.ei];const s=e&&T.ti!=null&&T.ti>=0&&e.sets[T.ti];
@@ -96,7 +96,7 @@ const _restAdj=restAdj;restAdj=function(d){const T=ST.timer;if(!T)return;const t
   _restAdj(d);if(T.k)logEv(T.k,'rest_adjusted',{d})};
 const _restToggle=restToggle;restToggle=function(){const T=ST.timer;if(!T||restState()==='ready')return;const t=nowMs();if(T.start){if(!T.paused){rClosePart(T,t);restOpenPart(T,'paused',t)}else{rClosePart(T,t)}}_restToggle();if(T.start&&!T.paused&&!T.open)restOpenPart(T,'sched',t);save()};
 function restWait(){const T=ST.timer;if(!T||!T.start)return;const t=nowMs();rClosePart(T,t);restOpenPart(T,'wait',t);T.waiting=true;if(T.k)logEv(T.k,'equipment_wait_started',{});restChange();toast('Marked as waiting for equipment')}
-function restNext(){const T=ST.timer;if(!T)return;restClose('next');_restSkip();const r=SESS&&ST.workoutLog[SESS];if(r&&OV.indexOf('o-session')>=0){const el=document.querySelector('.xc.open .sx-row:not(.done) input, .sx-row:not(.done) input');el&&el.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}}
+function restNext(){const T=ST.timer;if(!T)return;if(precOn()&&T.k&&T.k===SESS){const r=ST.workoutLog[T.k];let hit=null;r.sections.forEach((s,si)=>s.exs.forEach((e,ei)=>{if(hit||isCardio(e))return;const ti=nextOpenSet(e);if(ti>=0&&si*100+ei>=T.si*100+T.ei)hit=[si,ei,ti]}));if(hit){startSet(T.k,hit[0],hit[1],hit[2]);if(OV.indexOf('o-guided')>=0)ovRefresh();return}}restClose('next');_restSkip();const r=SESS&&ST.workoutLog[SESS];if(r&&OV.indexOf('o-session')>=0){const el=document.querySelector('.xc.open .sx-row:not(.done) input, .sx-row:not(.done) input');el&&el.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}}
 function restCorrect(){const T=ST.timer;if(!T||!T.start)return;const so=Math.round((nowMs()-T.start)/1000);openDurPicker({title:'How long did you rest?',sec:so,maxH:1,presets:[60,90,120,180,240,300],validate:v=>v<1?'Pick a time':v>so?'That’s longer than this rest has run':'',note:v=>{const p=T.plan||0;return v>p?`${fmtDurL(p)} planned + ${fmtDurL(v-p)} extra`:`${fmtDurL(v)} of ${fmtDurL(p)} planned`},
   onOk:v=>{const at=T.start+v*1000;const rec=restClose('corrected',at);if(rec){rec.corrected={at:nowMs(),ranFor:so};}_restSkip();toast('Rest saved: '+fmtDurL(v))}})}
 function restMore(){const T=ST.timer;if(!T)return;openSheet(`<div class="sh-t">Rest options</div><div class="small" style="margin-top:4px">Ginou keeps planned rest and extra rest separately. Nothing here is counted against you.</div>
@@ -157,7 +157,194 @@ function gtPick(f){const k=SESS,r=ST.workoutLog[k];if(!r)return;const g=gymTimes
   openTimePicker({title,value:cur||nowHM,validate:future,note,onOk:v=>{
     if(f==='timeIn'||f==='timeOut'){const prev=r[f]||'';setTime(f,v);logEv(k,'manual_time_correction',{field:f,prev,v})}
     else if(f==='wStart'){const prev=r.startedAt||null;const ms=hmToMs(k,v);r.startedAt=new Date(ms).toISOString();if(r.endedAt&&Date.parse(r.endedAt)<ms)r.endedAt=new Date(Date.parse(r.endedAt)+86400000).toISOString();logEv(k,'manual_time_correction',{field:'startedAt',prev,v});save();upd()}
-    else if(f==='wEnd'){const prev=r.endedAt||null;const ws=startMs(r,k);let ms=hmToMs(k,v);if(ws&&ms<ws)ms+=86400000;r.endedAt=new Date(ms).toISOString();logEv(k,'manual_time_correction',{field:'endedAt',prev,v});save();r.completed&&typeof energyStore==='function'&&energyStore(k);upd()}}})}
+    else if(f==='wEnd'){const prev=r.endedAt||null;const ws=startMs(r,k);let ms=hmToMs(k,v);if(ws&&ms<ws)ms+=86400000;if(ws&&ms-ws>12*3600000){toast('Finish has to be after the start');return}r.endedAt=new Date(ms).toISOString();logEv(k,'manual_time_correction',{field:'endedAt',prev,v});save();r.completed&&typeof energyStore==='function'&&energyStore(k);upd()}}})}
 setTime=function(f,v){const k=SESS,r=ST.workoutLog[k];if(!r)return;if(f==='timeOut'&&v&&!r.timeIn&&r.startedAt)r.timeIn=msToHM(Date.parse(r.startedAt));r[f]=v;if(f==='timeIn'&&v&&!r.startedAt){r.startedAt=new Date(hmToMs(k,v)).toISOString()}
   if(f==='timeOut'){if(v&&r.timeIn&&r.completed&&!r.endedAt){r.endedAt=new Date(hmToMs(k,r.timeIn)+durMins(r.timeIn,v)*60000).toISOString()}}
   save();const c=document.querySelector('.gt');if(c){const x=document.createElement('div');x.innerHTML=gymCard(r,k);c.replaceWith(x.firstElementChild)}};
+
+/* ===================== DURATION PICKER entry points ===================== */
+function xmRestCustom(){const e=gx(XM.k,XM.si,XM.ei);openDurPicker({title:'Rest after each set',sec:e.rest||ST.settings.rest||90,maxH:0,minSec:5,maxSec:900,presets:[30,45,60,90,120,150,180,240,300],validate:v=>v<5?'At least 5 seconds':v>900?'Up to 15 minutes':'',onOk:v=>{xmRest(v)}})}
+function restDefPick(){openDurPicker({title:'Default rest',sec:ST.settings.rest||90,maxH:0,minSec:15,maxSec:600,presets:[30,45,60,90,120,180,240,300],validate:v=>v<15?'At least 15 seconds':v>600?'Up to 10 minutes':'',onOk:v=>{ST.settings.rest=v;save();rProfile&&rProfile();toast('Default rest '+fmtSec(v))}})}
+/* cardio typed-in minutes use the duration picker */
+const _cManual=cManual;cManual=function(k,si,ei){_cManual(k,si,ei);const inp=$('cm-min');if(!inp)return;inp.setAttribute('readonly','');inp.placeholder='Tap to choose';inp.classList.add('cm-dur');inp.onclick=()=>openDurPicker({title:'How long?',sec:Math.round((num(inp.value)||0)*60)||1200,maxH:5,secs:true,presets:[30,60,300,600,900,1200,1800,2700,3600],validate:v=>v<1?'Pick a duration':'',onOk:v=>{inp.value=String(Math.round(v/60*100)/100);inp.dataset.sec=v;const lab=inp.previousElementSibling;if(lab)lab.textContent='Duration · '+fmtDurL(v)}})};
+const _cManualSave=cManualSave;cManualSave=function(k,si,ei){const inp=$('cm-min');if(inp&&inp.dataset.sec){const n=inp.dataset.sec/60;inp.value=String(n)}_cManualSave(k,si,ei)};
+
+/* ===================== PRECISION MODE: Start set → Complete set ===================== */
+function precOn(){return ST.settings.timeMode==='precise'}
+function nextOpenSet(e){return(e.sets||[]).findIndex(s=>!s.done)}
+function startSet(k,si,ei,ti){const r=ST.workoutLog[k],e=gx(k,si,ei),s=e&&e.sets[ti];if(!s||s.done||s.st)return;const t=nowMs();if(r.pauseOpen){(r.pauses=r.pauses||[]).push({a:r.pauseOpen,b:t});r.pauseOpen=null;logEv(k,'workout_resumed',{})}
+  if(ST.timer&&ST.timer.start&&ST.timer.k===k){restClose('next',t);_restSkip()}
+  if(r.transOpen){(r.trans=r.trans||[]).push({a:r.transOpen,b:t});r.transOpen=null}
+  if(ST.act&&ST.act.k===k){const o=gx(ST.act.k,ST.act.si,ST.act.ei);const os=o&&o.sets[ST.act.ti];if(os&&!os.done&&os.st){(r.acts=r.acts||[]).push({a:os.st,b:t,si:ST.act.si,ei:ST.act.ei,ti:ST.act.ti});delete os.st}}
+  s.st=t;ST.act={k,si,ei,ti};r.started=true;if(!r.startedAt)r.startedAt=new Date(t).toISOString();logEv(k,'set_started',{si,ei,ti,set:s.id},'ss:'+s.id+':'+t);save();upd()}
+function completeSet(k,si,ei,ti){const s=(gx(k,si,ei)||{sets:[]}).sets[ti];if(s&&s.st&&nowMs()-s.st<1500)return;toggleSet(k,si,ei,ti)}
+function precBar(r,k,si,ei){const e=r.sections[si].exs[ei];const ti=nextOpenSet(e);if(ti<0)return'';const s=e.sets[ti];const on=ST.act&&ST.act.k===k&&ST.act.si===si&&ST.act.ei===ei&&ST.act.ti===ti&&s.st;
+  return `<div class="prec ${on?'on':''}">${on?`<button class="btn btn-p btn-w prec-b" onclick="completeSet('${k}',${si},${ei},${ti})">${ic('check',20)}Complete set ${ti+1} · <span data-act>${fmtClock((nowMs()-s.st)/1000)}</span></button>`
+    :`<button class="btn ${ST.timer&&ST.timer.start&&ST.timer.k===k&&restLeft()>0?'btn-s':'btn-p'} btn-w prec-b" onclick="startSet('${k}',${si},${ei},${ti})">${ic('play',20,'fill')}Start set ${ti+1}</button>`}<div class="prec-n">${on?'Timing this set. Fill in weight and reps, then complete it.':'Precision timing: tap when you start lifting.'}</div></div>`}
+const _setRows=setRows;setRows=function(r,k,si,ei){const h=_setRows(r,k,si,ei);if(!precOn()||r.completed||SESS!==k)return h;return precBar(r,k,si,ei)+h};
+const _toggleSet2=toggleSet;toggleSet=function(k,si,ei,ti){const rr=ST.workoutLog[k];if(rr&&rr.pauseOpen){const g=gx(k,si,ei),ss=g&&g.sets[ti];if(ss&&!ss.done){(rr.pauses=rr.pauses||[]).push({a:rr.pauseOpen,b:nowMs()});rr.pauseOpen=null;logEv(k,'workout_resumed',{})}}_toggleSet2(k,si,ei,ti);const e=gx(k,si,ei),s=e&&e.sets[ti];if(s&&s.done&&ST.act&&ST.act.k===k&&ST.act.si===si&&ST.act.ei===ei&&ST.act.ti===ti){ST.act=null;save()}
+  if(s&&s.done){const r=ST.workoutLog[k];if(r&&r.transOpen){(r.trans=r.trans||[]).push({a:r.transOpen,b:tms(s.at)||nowMs(),est:!s.st});r.transOpen=null;save()}}};
+const _gDone=gDone;gDone=function(){const r=ST.workoutLog[SESS];if(precOn()&&GP&&GP.ti>=0){const e=r.sections[GP.si].exs[GP.ei],s=e.sets[GP.ti];if(s&&!s.done&&!s.st){startSet(SESS,GP.si,GP.ei,GP.ti);ovRefresh();return}if(s&&!s.done&&s.st&&nowMs()-s.st<1500)return}_gDone()};
+setInterval(()=>{if(!ST.act)return;const e=gx(ST.act.k,ST.act.si,ST.act.ei);const s=e&&e.sets[ST.act.ti];if(!s||!s.st)return;const v=fmtClock((nowMs()-s.st)/1000);document.querySelectorAll('[data-act]').forEach(el=>{if(el.textContent!==v)el.textContent=v})},1000);
+/* switch exercise / pause workout from the rest options */
+function restSwitch(){const T=ST.timer;const k=(T&&T.k)||SESS;if(T&&T.start){restClose('switch');_restSkip()}const r=ST.workoutLog[k];if(r){r.transOpen=nowMs();logEv(k,'transition_started',{});save()}toast('Changing exercise: timed until your next set')}
+function wPause(){const k=SESS||(ST.timer&&ST.timer.k);const r=k&&ST.workoutLog[k];if(!r||r.completed)return;if(ST.timer&&ST.timer.start&&ST.timer.k===k){restClose('pause');_restSkip()}if(!r.pauseOpen){r.pauseOpen=nowMs();logEv(k,'workout_paused',{})}save();upd();toast('Workout paused')}
+function wResume(){const k=SESS;const r=k&&ST.workoutLog[k];if(!r||!r.pauseOpen)return;(r.pauses=r.pauses||[]).push({a:r.pauseOpen,b:nowMs()});r.pauseOpen=null;logEv(k,'workout_resumed',{});save();upd()}
+const _restMore=restMore;restMore=function(){_restMore();const l=document.querySelector('#sheet-p .rm-list');if(l)l.insertAdjacentHTML('beforeend',`<button class="rm-it" onclick="closeSheet();restSwitch()">${ic('swap',18)}<span><b>Switch exercise</b><small>Time until your next set counts as changing exercise</small></span></button><button class="rm-it" onclick="closeSheet();wPause()">${ic('clock',18)}<span><b>Pause workout</b><small>Stops counting rest; resume from the workout screen</small></span></button>`)};
+
+/* ===================== "YOU WERE AWAY" ===================== */
+const AWAY_MIN=10;
+function awayMark(){try{localStorage.setItem('ginou.hiddenAt',String(nowMs()))}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)awayMark();else setTimeout(awayCheck,400)});
+window.addEventListener('pagehide',awayMark);setTimeout(()=>{try{awayCheck()}catch(_){}},1200);
+function awayCheck(){let h=ST&&ST.hiddenAt;if(!h){try{h=+localStorage.getItem('ginou.hiddenAt')||0}catch(_){}}if(ST)ST.hiddenAt=null;try{localStorage.removeItem('ginou.hiddenAt')}catch(_){}if(!h)return;const k=ST.openSess;const r=k&&ST.workoutLog[k];if(!r||r.completed||!r.started)return;const gap=(nowMs()-h)/1000;if(gap<AWAY_MIN*60)return;awaySheet(k,h,nowMs())}
+function awaySheet(k,a,b){const mins=Math.round((b-a)/60000);const inRest=ST.timer&&ST.timer.start&&ST.timer.k===k;
+  const opt=(cat,t,sub,hi)=>`<button class="rm-it${hi?' rm-hi':''}" onclick="awaySet('${k}',${a},${b},'${cat}')"><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
+  openSheet(`<div class="sh-t">You were away for ${mins<60?mins+' minutes':fmtHMin(mins*60)}</div><div class="small" style="margin-top:4px">How should Ginou record this time? Nothing is assumed.</div><div class="rm-list">
+  ${opt('ext','Extra rest',inRest?'Suggested: your rest timer was running':'',inRest)}${opt('active','Training','You were lifting')}${opt('wait','Waiting for equipment','')}${opt('trans','Changing exercise','')}${opt('paused','Personal break','Counts as paused')}
+  <div class="rm-div"></div><button class="rm-it" onclick="closeSheet();openTimeline('${k}')"><span><b>Edit manually</b><small>Open the timeline</small></span></button>${opt('unclassified','Leave it unclassified','')}</div>`)}
+function awaySet(k,a,b,cat){const r=ST.workoutLog[k];if(!r)return;(r.cls=r.cls||[]).push({id:uid('c'),a,b,cat,at:nowMs(),how:'away'});logEv(k,'manual_time_correction',{a,b,cat,how:'away'});save();closeSheet();toast('Saved as '+TCAT[cat].toLowerCase());upd()}
+
+/* ===================== TIMELINE: where every second went ===================== */
+function wEnd(r,k){const S=startMs(r,k);if(!S)return null;if(r.endedAt)return Date.parse(r.endedAt);if(r.completed&&r.timeIn&&r.timeOut)return S+durMins(r.timeIn,r.timeOut)*60000;if(!r.completed){if(k===ST.openSess&&nowMs()-S<16*3600000)return nowMs();const L=lastActMs(r);return L&&L>S?L:null}return null}
+function lastActMs(r){let m=0;r.sections.forEach(s=>s.exs.forEach(e=>(e.sets||[]).forEach(x=>{const a=tms(x.at);if(x.done&&a>m)m=a;if(x.rest&&x.rest.end>m)m=x.rest.end})));return m||null}
+const TPRI={paused:90,cardio:80,active:70,wait:60,ext:50,sched:40,trans:30,prep:25,unclassified:20};
+function buildTL(r,k){const S=startMs(r,k),E=wEnd(r,k);const res={S,E,segs:[],tot:{},gymA:null,gymB:null,gymSec:0,workSec:0,untimedCardio:0,detail:false,est:false};
+  if(r.timeIn){res.gymA=hmToMs(k,r.timeIn);if(r.timeOut){let b=hmToMs(k,r.timeOut);if(b<res.gymA)b+=86400000;res.gymB=b;res.gymSec=(b-res.gymA)/1000}}
+  if(!S||!E||E<=S)return res;res.workSec=(E-S)/1000;const iv=[];
+  const add=(a,b,cat,src,meta)=>{a=Math.max(a,S);b=Math.min(b,E);if(b>a)iv.push(Object.assign({a,b,cat,pr:src==='manual'?100:TPRI[cat]||20,src},meta||{}))};
+  r.sections.forEach((sec,si)=>sec.exs.forEach((e,ei)=>{
+    if(isCardio(e)){(e.sets||[]).forEach((s,ti)=>{if(!s.done||!(s.sec>0))return;const at=tms(s.at);if(s.man||!at){res.untimedCardio+=s.sec;return}add(at-s.sec*1000,at,'cardio','recorded',{si,ei,ti,label:e.n})});
+      if(e.live&&e.live.on&&!r.completed){const ls=liveSec(e);add(nowMs()-ls*1000,nowMs(),'cardio','recorded',{si,ei,ti:-1,label:e.n})}return}
+    (e.sets||[]).forEach((s,ti)=>{const at=tms(s.at);if(s.done&&s.st&&at&&at>s.st)add(s.st,at,'active','recorded',{si,ei,ti,label:e.n});
+      if(!s.done&&s.st&&ST.act&&ST.act.k===k&&ST.act.si===si&&ST.act.ei===ei&&ST.act.ti===ti)add(s.st,nowMs(),'active','recorded',{si,ei,ti,label:e.n});
+      const R=s.rest;if(R&&R.parts)R.parts.forEach(p=>add(p.a,p.b,p.cat,R.corrected?'manual':R.how==='auto'?'estimated':'recorded',{si,ei,ti,label:e.n,rest:1}))})}));
+  const T=ST.timer;if(T&&T.start&&T.k===k&&!r.completed){const tmp={end:T.end,parts:(T.parts||[]).slice(),open:T.open?Object.assign({},T.open):null};rClosePart(tmp,nowMs());tmp.parts.forEach(p=>add(p.a,p.b,p.cat,'recorded',{si:T.si,ei:T.ei,ti:T.ti,label:(restCtx().ex),rest:1}))}
+  (r.acts||[]).forEach(p=>add(p.a,p.b,'active','recorded',{si:p.si,ei:p.ei,ti:p.ti,label:(r.sections[p.si]&&r.sections[p.si].exs[p.ei]||{}).n}));(r.pauses||[]).forEach(p=>add(p.a,p.b,'paused','recorded',{label:'Workout paused'}));if(r.pauseOpen)add(r.pauseOpen,nowMs(),'paused','recorded',{label:'Workout paused'});
+  (r.trans||[]).forEach(p=>add(p.a,p.b,'trans',p.est?'estimated':'recorded',{label:'Changing exercise'}));if(r.transOpen)add(r.transOpen,nowMs(),'trans','recorded',{label:'Changing exercise'});
+  (r.cls||[]).forEach(p=>add(p.a,p.b,p.cat,'manual',{label:'Your correction',cid:p.id}));res.hasCls=true;
+  res.detail=iv.length>0;const u=[...new Set([S,E].concat(...iv.map(v=>[v.a,v.b])))].sort((x,y)=>x-y);
+  for(let i=0;i<u.length-1;i++){const a=u[i],b=u[i+1];if(b<=a)continue;let best=null;for(const v of iv)if(v.a<=a&&v.b>=b&&(!best||v.pr>best.pr))best=v;
+    const seg=best?{a,b,cat:best.cat,src:best.src,label:best.label,si:best.si,ei:best.ei,ti:best.ti}:{a,b,cat:'unclassified',src:'unclassified'};const L=res.segs[res.segs.length-1];
+    if(L&&L.cat===seg.cat&&L.label===seg.label&&L.ti===seg.ti&&L.src===seg.src&&L.b===a)L.b=b;else res.segs.push(seg)}
+  res.segs.forEach(s=>{res.tot[s.cat]=(res.tot[s.cat]||0)+(s.b-s.a)/1000});if(res.segs.some(s=>s.src==='estimated'))res.est=true;return res}
+
+/* per exercise and per set */
+function exTiming(e){const out={n:e.n,cardio:isCardio(e),done:0,active:0,activeN:0,sched:0,ext:0,wait:0,rests:[],start:null,end:null,dur:0,durSrc:'none',sets:[]};
+  if(isCardio(e)){out.done=e.cdone?1:0;out.dur=cTotalSec(e);out.durSrc=out.dur?'recorded':'none';const segs=(e.sets||[]).filter(s=>s.done&&s.sec>0&&s.at);if(segs.length){out.start=Math.min(...segs.map(s=>tms(s.at)-s.sec*1000));out.end=Math.max(...segs.map(s=>tms(s.at)))}return out}
+  const done=(e.sets||[]).filter(s=>s.done);out.done=done.length;
+  done.forEach((s,i)=>{const at=tms(s.at);const act=s.st&&at&&at>s.st?(at-s.st)/1000:null;if(act!=null){out.active+=act;out.activeN++}const R=s.rest;if(R){out.sched+=R.sched||0;out.ext+=R.ext||0;out.wait+=R.wait||0;out.rests.push((R.sched||0)+(R.ext||0))}
+    const st=s.st||at,en=(R&&R.end)||at;if(st&&(out.start==null||st<out.start))out.start=st;if(en&&(out.end==null||en>out.end))out.end=en;
+    out.sets.push({i:(e.sets||[]).indexOf(s),txt:setTxt(s,e.mode),active:act,sched:R?R.sched:null,ext:R?R.ext:null,wait:R?R.wait:null,rest:!!R})});
+  if(out.start&&out.end&&out.end>out.start){out.dur=(out.end-out.start)/1000;out.durSrc=done[0]&&done[0].st?'recorded':'estimated'}return out}
+function prevExTiming(name,k){const keys=Object.keys(ST.workoutLog).filter(x=>x<k).sort().reverse();for(const kk of keys){const r=ST.workoutLog[kk];if(!r||!r.completed)continue;for(const s of r.sections)for(const e of s.exs){if(e.n===name){const t=exTiming(e);if(t.dur)return Object.assign(t,{k:kk})}}}return null}
+const SRCL={recorded:'Recorded',estimated:'Estimated',manual:'Your correction',unclassified:'Not recorded'};
+
+/* stacked bar for one workout */
+function tlBar(tl,cls){const tot=tl.workSec||1;return `<div class="tl-bar ${cls||''}" aria-hidden="true">${TCAT_ORDER.filter(c=>tl.tot[c]>0).map(c=>`<i class="tc-${c}" style="width:${(tl.tot[c]/tot*100).toFixed(2)}%"></i>`).join('')}</div>`}
+function tlLegend(tl){return `<div class="tl-lg">${TCAT_ORDER.filter(c=>tl.tot[c]>=1).map(c=>`<div class="tl-li"><i class="tc-${c}"></i><span>${TCAT[c]}</span><b>${tl.tot[c]>=3600?fmtHMin(tl.tot[c]):fmtDurL(tl.tot[c])}</b></div>`).join('')}</div>`}
+/* summary inside the Gym time card */
+function timeSummaryHTML(r,k){const tl=buildTL(r,k);if(!tl.workSec)return'';const sb=TCAT_ORDER.filter(c=>c!=='unclassified'&&tl.tot[c]>=1);
+  return `<div class="ts"><div class="ts-h"><span>Where the time went</span><button class="link" onclick="openTimeline('${k}')">Timeline ${ic('chev',14)}</button></div>${tlBar(tl)}
+  ${sb.length?tlLegend(tl):`<div class="small ts-old">${r.completed?'Detailed timing wasn’t recorded for this workout. Use Start set and the rest timer to see it next time.':'Rest and timed sets will show here as you train.'}</div>`}</div>`}
+const _gymCard=gymCard;gymCard=function(r,k){const h=_gymCard(r,k);const pause=r.pauseOpen&&!r.completed?`<div class="wp"><span>${ic('clock',16)}Workout paused</span><button class="btn btn-p btn-sm" onclick="wResume()">Resume</button></div>`:'';return h.replace(/<\/div>$/,'')+timeSummaryHTML(r,k)+'</div>'+pause};
+
+/* full timeline + exercise breakdown */
+let TLK=null,TLSEL=null;
+function openTimeline(k){TLK=k;TLSEL=null;ovShow('o-time',oTimeline)}
+function oTimeline(){const k=TLK,r=ST.workoutLog[k];if(!r)return otop("ovClose('o-time')",'Time');const tl=buildTL(r,k);const S=tl.S,E=tl.E;
+  let h=otop("ovClose('o-time')",'Time breakdown')+`<div class="obody tlv"><div class="tl-hero"><div class="tl-big">${tl.gymSec?fmtHMin(tl.gymSec):tl.workSec?fmtHMin(tl.workSec):'—'}</div><div class="small">${tl.gymSec?'at the gym':'workout'} · ${H(r.name||'Workout')} · ${fmtDate?fmtDate(k):k}</div></div>`;
+  h+=`<div class="tl-sum">${tl.gymSec?`<div><span>Arrived → left</span><b>${clock12(r.timeIn)} → ${clock12(r.timeOut)}</b></div>`:''}${tl.workSec?`<div><span>Workout</span><b>${fmtHMin(tl.workSec)}</b></div>`:''}${['active','sched','ext','cardio','trans','wait','paused','unclassified'].map(c=>tl.tot[c]>=1?`<div><span><i class="dot tc-${c}"></i>${TCAT[c]}</span><b>${fmtDurL(tl.tot[c])}</b></div>`:'').join('')}${tl.untimedCardio?`<div><span>Cardio typed in (no clock time)</span><b>${fmtDurL(tl.untimedCardio)}</b></div>`:''}</div>`;
+  if(S&&E&&tl.segs.length){const W=E-S;h+=`<div class="sec">Timeline</div><div class="tl-track" role="list" aria-label="Workout timeline" onclick="tlPickX(event,${S},${W})">${tl.segs.map((s,i)=>`<button role="listitem" class="tl-seg tc-${s.cat} ${TLSEL===i?'sel':''} ${s.src==='estimated'?'est':''}" style="left:${((s.a-S)/W*100).toFixed(3)}%;width:${Math.max(.6,(s.b-s.a)/W*100).toFixed(3)}%" onclick="TLSEL=${i};ovRefresh()" aria-label="${TCAT[s.cat]}${s.label?', '+H(s.label):''}, ${fmtDurL((s.b-s.a)/1000)}"></button>`).join('')}</div><div class="tl-ax"><span>${clock12(msToHM(S))}</span><span>${clock12(msToHM(E))}</span></div>`;
+    const s=TLSEL!=null&&tl.segs[TLSEL];h+=s?`<div class="tl-det"><div class="tl-dt"><i class="dot tc-${s.cat}"></i><b>${TCAT[s.cat]}</b><span class="tl-src ${s.src}">${SRCL[s.src]||''}</span></div>${s.label&&s.label!=='Your correction'?`<div>${H(s.label)}${s.ti!=null&&s.ti>=0?' · set '+(s.ti+1):''}</div>`:''}<div class="small">${segRange(s.a,s.b)} · ${fmtDurL((s.b-s.a)/1000)}</div><button class="btn btn-s btn-sm" style="margin-top:10px" onclick="tlRecat(${s.a},${s.b})">${ic('edit',15)}Change category</button></div>`:`<div class="small tl-hint">Tap a part of the timeline to see what it was${tl.detail?'':'. This workout has no detailed timing, so it’s all “not classified”'}.</div>`;
+    if((r.cls||[]).length)h+=`<button class="link" style="margin-top:8px" onclick="tlUndo('${k}')">Undo last correction</button>`}
+  else h+=`<div class="small" style="margin-top:12px">No start and finish time for this workout, so there’s no timeline.</div>`;
+  h+=`<div class="sec">Exercises</div>`;r.sections.forEach(sec=>sec.exs.forEach(e=>{const t=exTiming(e);if(!t.done&&!t.dur)return;const pv=prevExTiming(e.n,k);
+    const parts=[t.dur?`<b>${fmtDurL(t.dur)}</b> ${t.durSrc==='estimated'?'<span class="tl-src estimated">est.</span>':''}`:'<b>—</b>',t.activeN?`${fmtDurL(t.active)} sets`:'',t.sched?`${fmtDurL(t.sched)} rest`:'',t.ext?`${fmtDurL(t.ext)} extra`:''].filter(Boolean).join(' · ');
+    h+=`<details class="tx"><summary><span class="tx-n">${H(e.n)}</span><span class="tx-s">${parts}</span></summary><div class="tx-b">
+    ${t.cardio?`<div class="small">${t.dur?'Cardio time '+fmtDurL(t.dur):'No time recorded'}.</div>`:`<div class="tx-g"><div><span>Sets</span><b>${t.done}</b></div><div><span>Avg set</span><b>${t.activeN?fmtDurL(t.active/t.activeN):'not recorded'}</b></div><div><span>Avg rest</span><b>${t.rests.length?fmtDurL(t.rests.reduce((a,b)=>a+b,0)/t.rests.length):'not recorded'}</b></div><div><span>Longest rest</span><b>${t.rests.length?fmtDurL(Math.max(...t.rests)):'—'}</b></div></div>
+    ${t.start?`<div class="small">${clock12(msToHM(t.start))} – ${clock12(msToHM(t.end))}${t.durSrc==='estimated'?' · from your first logged set (start wasn’t timed)':''}</div>`:''}
+    ${pv?`<div class="small">Last time (${sDate(pv.k)}): ${fmtDurL(pv.dur)}</div>`:''}
+    <div class="tx-sets">${t.sets.map(s=>`<div class="tx-set"><b>Set ${s.i+1}</b><span>${H(s.txt)}</span><span>Active ${s.active!=null?fmtDurL(s.active):'<em>not recorded</em>'}</span><span>${s.rest?`Rest ${fmtDurL(s.sched)}${s.ext?` · extra ${fmtDurL(s.ext)}`:''}${s.wait?` · waiting ${fmtDurL(s.wait)}`:''}`:'Rest <em>not recorded</em>'}</span></div>`).join('')}</div>`}</div></details>`}));
+  return h+`<div class="small" style="margin:18px 0 8px">Gym time and workout time contain the parts above; they’re never added on top. Recorded = timed by Ginou; estimated = worked out from other times; not recorded = Ginou doesn’t know, so nothing is made up.</div></div>`}
+function tlRecat(a,b){const k=TLK;openSheet(`<div class="sh-t">What was this time?</div><div class="small" style="margin-top:4px">${clock12(msToHM(a))} – ${clock12(msToHM(b))} · ${fmtDurL((b-a)/1000)}. Your original data is kept; this only changes how it’s counted.</div><div class="rm-list">${['active','sched','ext','cardio','wait','trans','paused','prep','unclassified'].map(c=>`<button class="rm-it" onclick="awaySet('${k}',${a},${b},'${c}');ovRefresh()"><i class="dot tc-${c}"></i><span><b>${TCAT[c]}</b></span></button>`).join('')}</div>`)}
+function tlUndo(k){const r=ST.workoutLog[k];if(!r||!(r.cls||[]).length)return;const c=r.cls.pop();(r.clsUndone=r.clsUndone||[]).push(Object.assign(c,{undoneAt:nowMs()}));save();ovRefresh();upd()}
+
+/* ===================== STAIRMASTER: calibrate once ===================== */
+function stairShape(L){return 24+7*(Math.max(1,Math.min(20,L))-1)}
+function stairSPM(L){const c=(ST.settings.stairCal||[]).filter(p=>p.lvl>0&&p.spm>0).sort((a,b)=>a.lvl-b.lvl);if(!c.length||!(L>0))return null;
+  const ex=c.find(p=>p.lvl===L);if(ex)return ex.spm;if(c.length===1)return c[0].spm*stairShape(L)/stairShape(c[0].lvl);
+  let a=c[0],b=c[1];for(let i=0;i<c.length-1;i++){if(L>=c[i].lvl&&L<=c[i+1].lvl){a=c[i];b=c[i+1];break}if(L>c[i+1].lvl){a=c[i];b=c[i+1]}}
+  return Math.max(1,a.spm+(b.spm-a.spm)*(L-a.lvl)/(b.lvl-a.lvl))}
+stairSteps=function(e){let n=0,ok=false;(e.sets||[]).forEach(s=>{if(s.done&&s.lvl>0&&s.sec>0){const v=stairSPM(s.lvl);if(v){n+=v*s.sec/60;ok=true}}});return ok?Math.round(n/10)*10:null};
+function stairCalSheet(){const c=(ST.settings.stairCal||[])[0]||{};openSheet(`<div class="sh-t">StairMaster steps</div><div class="sh-s">Climb one minute at a level you use and count your steps (or read them off the machine). Ginou only estimates steps from this; without it, steps show as not recorded.</div>
+  <div class="cal-row" style="margin-top:14px"><label class="f"><div class="lbl">Level</div><input id="sc-l" class="inp" inputmode="numeric" value="${c.lvl||''}" placeholder="8"></label><label class="f"><div class="lbl">Steps per minute</div><input id="sc-s" class="inp" inputmode="numeric" value="${c.spm||''}" placeholder="70"></label></div>
+  <button class="btn btn-p btn-w" style="margin-top:14px" onclick="stairCalSave()">Save calibration</button>${c.lvl?`<button class="btn btn-s btn-w" style="margin-top:8px" onclick="ST.settings.stairCal=[];save();closeSheet();rProfile();toast('Calibration removed')">Remove calibration</button>`:''}`)}
+function stairCalSave(){const l=Math.round(num($('sc-l').value)),s=Math.round(num($('sc-s').value));if(!(l>=1&&l<=20)){toast('Level must be 1–20');return}if(!(s>=10&&s<=200)){toast('Steps per minute must be 10–200');return}ST.settings.stairCal=[{lvl:l,spm:s,at:nowMs()}];save();closeSheet();rProfile();toast('Saved: level '+l+' = '+s+' steps/min')}
+
+/* ===================== SETTINGS: timing ===================== */
+const _restSetHTML=restSetHTML;restSetHTML=function(){const se=ST.settings,c=(se.stairCal||[])[0];const pm=precOn();
+  const row=(l,s,ctl)=>`<div class="set-r"><span class="set-l">${l}${s?`<div class="small" style="font-weight:500">${s}</div>`:''}</span>${ctl}</div>`;
+  return _restSetHTML()+`<div class="sgroup">Workout timing</div><div class="set">
+  ${row('Set timing',pm?'Tap Start set when you begin lifting and Complete set when you finish':'Records when you tick sets; set length isn’t timed',`<div class="seg seg-sm" role="group" aria-label="Set timing"><button class="${pm?'':'on'}" aria-pressed="${!pm}" onclick="ST.settings.timeMode='auto';save();rProfile()">Automatic</button><button class="${pm?'on':''}" aria-pressed="${pm}" onclick="ST.settings.timeMode='precise';save();rProfile()">Precision</button></div>`)}
+  ${row('StairMaster steps',c?`Level ${c.lvl} = ${c.spm} steps/min`:'Not calibrated, so steps aren’t estimated',`<button class="btn btn-s btn-sm" onclick="stairCalSheet()">${c?'Change':'Calibrate'}</button>`)}
+  ${row('Gym time','Time at the gym, rest and sets over any period',`<button class="btn btn-s btn-sm" onclick="openGymDash()">Open</button>`)}</div>`};
+
+/* ===================== GYM TIME DASHBOARD ===================== */
+let GD={p:'week',a:null,b:null};
+function gdRange(){const t=pd(todayS());const D=x=>ds(x);let a,b=new Date(t),pa,pb;
+  if(GD.p==='today'){a=new Date(t);pa=new Date(t);pa.setDate(pa.getDate()-1);pb=new Date(pa)}
+  else if(GD.p==='week'){a=new Date(t);const w=(a.getDay()+6)%7;a.setDate(a.getDate()-w);b=new Date(a);b.setDate(b.getDate()+6);pa=new Date(a);pa.setDate(pa.getDate()-7);pb=new Date(a);pb.setDate(pb.getDate()-1)}
+  else if(GD.p==='month'){a=new Date(t.getFullYear(),t.getMonth(),1,12);b=new Date(t.getFullYear(),t.getMonth()+1,0,12);pa=new Date(t.getFullYear(),t.getMonth()-1,1,12);pb=new Date(t.getFullYear(),t.getMonth(),0,12)}
+  else if(GD.p==='year'){a=new Date(t.getFullYear(),0,1,12);b=new Date(t.getFullYear(),11,31,12);pa=new Date(t.getFullYear()-1,0,1,12);pb=new Date(t.getFullYear()-1,11,31,12)}
+  else if(GD.p==='custom'&&GD.a&&GD.b){a=pd(GD.a<GD.b?GD.a:GD.b);b=pd(GD.a<GD.b?GD.b:GD.a);const n=Math.round((b-a)/864e5)+1;pb=new Date(a);pb.setDate(pb.getDate()-1);pa=new Date(pb);pa.setDate(pa.getDate()-n+1)}
+  else{const ks=Object.keys(ST.workoutLog).sort();a=ks.length?pd(ks[0]):new Date(t);b=new Date(t);pa=pb=null}
+  return{a:D(a),b:D(b),pa:pa&&D(pa),pb:pb&&D(pb)}}
+function gdStats(a,b){const z={n:0,gym:0,gymN:0,work:0,workN:0,cat:{},rests:[],ks:[],longest:null,ext:0,un:0};if(!a)return z;
+  Object.keys(ST.workoutLog).filter(k=>k>=a&&k<=b).sort().forEach(k=>{const r=ST.workoutLog[k];if(!r||!r.started&&!r.completed)return;if(typeof isWorkout==='function'&&!isWorkout(r))return;
+    const tl=buildTL(r,k);if(!tl.workSec&&!tl.gymSec)return;z.n++;z.ks.push(k);if(tl.gymSec){z.gym+=tl.gymSec;z.gymN++}if(tl.workSec){z.work+=tl.workSec;z.workN++}
+    Object.keys(tl.tot).forEach(c=>z.cat[c]=(z.cat[c]||0)+tl.tot[c]);const L=tl.gymSec||tl.workSec;if(!z.longest||L>z.longest.s)z.longest={k,s:L};
+    r.sections.forEach(s=>s.exs.forEach(e=>(e.sets||[]).forEach(st=>{if(st.rest)z.rests.push((st.rest.sched||0)+(st.rest.ext||0))})))});
+  z.ext=z.cat.ext||0;z.un=z.cat.unclassified||0;return z}
+function gdPct(cur,prev){if(!prev)return'';const d=(cur-prev)/prev*100;if(Math.abs(d)<1)return'same as before';return(d>0?'+':'')+Math.round(d)+'% vs before'}
+function gdBuckets(R){const out=[];const A=pd(R.a),B=pd(R.b);const days=Math.round((B-A)/864e5)+1;const byDay=days<=31;
+  if(byDay){for(let i=0;i<days;i++){const d=new Date(A);d.setDate(d.getDate()+i);const k=ds(d);out.push({a:k,b:k,l:days<=7?['Mo','Tu','We','Th','Fr','Sa','Su'][(d.getDay()+6)%7]:(d.getDate()===1||d.getDate()%5===0?String(d.getDate()):'')})}}
+  else{let d=new Date(A.getFullYear(),A.getMonth(),1,12);while(d<=B&&out.length<60){const e=new Date(d.getFullYear(),d.getMonth()+1,0,12);out.push({a:ds(d)<R.a?R.a:ds(d),b:ds(e)>R.b?R.b:ds(e),l:['J','F','M','A','M','J','J','A','S','O','N','D'][d.getMonth()]});d=new Date(d.getFullYear(),d.getMonth()+1,1,12)}if(out.length>24)out.splice(0,out.length-24)}
+  return out.map(x=>Object.assign(x,{s:gdStats(x.a,x.b)}))}
+function gdInsights(z,p){const I=[];if(!z.n)return I;const work=z.work||1;const rest=(z.cat.sched||0)+(z.cat.ext||0);
+  if(z.ext>60&&rest)I.push(`Rest past your timer: <b>${fmtDurL(z.ext)}</b> (${Math.round(z.ext/rest*100)}% of all rest).`);
+  if(z.un/work>.3)I.push(`<b>${Math.round(z.un/work*100)}%</b> of workout time isn’t classified. Using the rest timer (or Precision timing) fills this in.`);
+  if(z.cat.active&&rest)I.push(`For every minute of lifting you rested <b>${(rest/z.cat.active).toFixed(1)} min</b>.`);
+  if(p&&p.n&&z.workN&&p.workN){const a=z.work/z.workN,b=p.work/p.workN;if(Math.abs(a-b)>120)I.push(`Average workout was <b>${fmtDurL(Math.abs(a-b))} ${a>b?'longer':'shorter'}</b> than the period before.`)}
+  if(z.cat.wait>60)I.push(`You waited for equipment <b>${fmtDurL(z.cat.wait)}</b> in total.`);
+  if(!I.length)I.push('Keep using the rest timer and Ginou will show where your time goes.');return I}
+function openGymDash(){if(typeof closeSheet==='function')closeSheet();ovShow('o-gym',oGymDash)}
+function gdSet(p){GD.p=p;if(p==='custom'&&!GD.a){const t=pd(todayS());const a=new Date(t);a.setDate(a.getDate()-29);GD.a=ds(a);GD.b=ds(t)}ovRefresh()}
+function oGymDash(){const R=gdRange(),z=gdStats(R.a,R.b),P=R.pa?gdStats(R.pa,R.pb):null;const per=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['life','Lifetime'],['custom','Custom']];
+  let h=otop("ovClose('o-gym')",'Gym time')+`<div class="obody"><div class="gd-per" role="group" aria-label="Period">${per.map(([k,l])=>`<button class="chip ${GD.p===k?'on':''}" aria-pressed="${GD.p===k}" onclick="gdSet('${k}')">${l}</button>`).join('')}</div>`;
+  if(GD.p==='custom')h+=`<div class="cal-row" style="margin-top:10px"><label class="f"><div class="lbl">From</div><input type="date" class="inp" value="${GD.a}" max="${todayS()}" onchange="GD.a=this.value;ovRefresh()"></label><label class="f"><div class="lbl">To</div><input type="date" class="inp" value="${GD.b}" max="${todayS()}" onchange="GD.b=this.value;ovRefresh()"></label></div>`;
+  if(!z.n)return h+`<div class="gd-in" style="margin-top:16px">No timed workouts in this period. Arrive and leave times, the rest timer and finished workouts all show up here.</div></div>`;
+  const T=(l,v,sub,up)=>`<div class="gd-t"><span>${l}</span><b>${v}</b>${sub?`<small class="${up?'gd-up':''}">${sub}</small>`:''}</div>`;const rest=(z.cat.sched||0)+(z.cat.ext||0);
+  h+=`<div class="gd-hero"><span>At the gym</span><b>${z.gymN?fmtHMin(z.gym):'Not recorded'}</b><small>${P&&P.gym?gdPct(z.gym,P.gym):z.gymN<z.n?`${z.gymN} of ${z.n} visits have arrive and leave times`:''}</small></div><div class="gd-big">${''&&T('At the gym',z.gymN?fmtHMin(z.gym):'not recorded',P&&P.gym?gdPct(z.gym,P.gym):z.gymN<z.n?`${z.gymN} of ${z.n} visits have times`:'')}${T('Workouts',String(z.n),P?gdPct(z.n,P.n):'')}
+  ${T('Avg workout',z.workN?fmtHMin(z.work/z.workN):'—',P&&P.workN?gdPct(z.work/z.workN,P.work/P.workN):'')}${T('Avg at gym',z.gymN?fmtHMin(z.gym/z.gymN):'—','')}
+  ${T('Lifting',z.cat.active?fmtHMin(z.cat.active):'not recorded',z.cat.active?'':'Use Precision timing')}${T('Rest',rest?fmtHMin(rest):'—',z.ext?fmtDurL(z.ext)+' past the timer':'',z.ext>0)}
+  ${z.cat.cardio?T('Cardio',fmtHMin(z.cat.cardio),''):''}${z.longest?T('Longest',fmtHMin(z.longest.s),sDate(z.longest.k)):''}</div>`;
+  const B=gdBuckets(R);const mx=Math.max(1,...B.map(x=>x.s.work||x.s.gym));
+  if(B.length>1){h+=`<div class="sec">Time per ${B[0].a===B[0].b?'day':'month'}</div><div class="gd-bars" role="img" aria-label="Workout time per ${B[0].a===B[0].b?'day':'month'}">${B.map(x=>{const w=x.s.work||x.s.gym;const H=w/mx*100;return `<button class="gd-col" onclick="${x.s.ks.length===1?`openTimeline('${x.s.ks[0]}')`:x.s.ks.length?`GD.p='custom';GD.a='${x.a}';GD.b='${x.b}';ovRefresh()`:''}" aria-label="${x.l}: ${w?fmtDurL(w):'no workout'}"><div class="gd-stack" style="height:${H.toFixed(1)}%">${w?TCAT_ORDER.filter(c=>x.s.cat[c]>0).map(c=>`<i class="tc-${c}" style="flex:${x.s.cat[c].toFixed(0)}"></i>`).join(''):''}</div><div class="gd-lab">${x.l}</div></button>`}).join('')}</div>`}
+  const tot={tot:z.cat,workSec:z.work};h+=`<div class="sec">Where the time went</div>${tlBar(tot)}${tlLegend(tot)}`;
+  if(z.rests.length>2){const bins=[[0,60,'< 1 min'],[60,120,'1–2 min'],[120,180,'2–3 min'],[180,300,'3–5 min'],[300,1e9,'5+ min']];const cs=bins.map(b=>z.rests.filter(v=>v>=b[0]&&v<b[1]).length);const m=Math.max(1,...cs);
+    h+=`<div class="sec">Rest lengths</div><div class="gd-dist">${bins.map((b,i)=>`<div class="gd-dr"><span>${b[2]}</span><i style="width:${(cs[i]/m*100).toFixed(0)}%"></i><b>${cs[i]}</b></div>`).join('')}</div>`}
+  h+=`<div class="sec">Insights</div><div class="gd-ins">${gdInsights(z,P).map(t=>`<div class="gd-in">${t}</div>`).join('')}</div>`;
+  h+=`<div class="sec">Workouts</div>${z.ks.slice().reverse().slice(0,40).map(k=>{const r=ST.workoutLog[k],tl=buildTL(r,k);return `<button class="gd-row" onclick="openTimeline('${k}')"><span><b>${H(r.name||'Workout')}</b><small>${sDate(k)}${r.timeIn?` · ${hmRange(r.timeIn,r.timeOut)}`:''}</small></span><span style="display:flex;align-items:center;gap:4px"><b>${fmtHMin(tl.gymSec||tl.workSec)}</b>${ic('chev',16)}</span></button>`}).join('')}`;
+  return h+'</div>'}
+/* entry from Progress */
+const _rProgressW=rProgress;rProgress=function(){_rProgressW();const el=$('t-progress');if(!el||el.querySelector('.gd-entry'))return;const any=Object.keys(ST.workoutLog).some(k=>ST.workoutLog[k]&&(ST.workoutLog[k].timeIn||ST.workoutLog[k].startedAt));if(!any)return;
+  const head=el.querySelector('.pagehead');const anchor=head&&head.nextElementSibling;const html=`<button class="gd-row gd-entry" onclick="openGymDash()"><span><b>Gym time</b><small>Time at the gym, lifting, rest and where it all went</small></span>${ic('chev',18)}</button>`;
+  if(anchor)anchor.insertAdjacentHTML('beforebegin',html);else el.insertAdjacentHTML('beforeend',html)};
+
+const _restCompactW=restCompact;restCompact=function(where){const T=ST.timer;if(T&&T.k&&SESS&&T.k!==SESS&&(where||'s')==='s')return'';return _restCompactW(where)};
+function tlPickX(ev,S,W){if(ev.target.classList.contains('tl-seg'))return;const r=ev.currentTarget.getBoundingClientRect();const t=S+(ev.clientX-r.left)/r.width*W;const tl=buildTL(ST.workoutLog[TLK],TLK);let bi=0,bd=1e15;tl.segs.forEach((s,i)=>{const d=t<s.a?s.a-t:t>s.b?t-s.b:0;if(d<bd){bd=d;bi=i}});TLSEL=bi;ovRefresh()}
+
+function sDate(k){const d=pd(k);return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+function hmRange(a,b){const A=clock12(a),B=b?clock12(b):'';if(!B)return A;return (A.slice(-2)===B.slice(-2)?A.slice(0,-3):A)+'–'+B}
+function segRange(a,b){const o={hour:'numeric',minute:'2-digit'};if(b-a<120000)o.second='2-digit';const f=x=>new Date(x).toLocaleTimeString('en-US',o);return f(a)+' – '+f(b)}
