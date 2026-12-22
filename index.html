@@ -1749,6 +1749,71 @@ button.gt-t{border:0;font:inherit;color:inherit;width:100%}
 .rk-t{font-size:clamp(44px,13vw,54px)}
 .rk-t.ot{font-size:clamp(38px,11vw,46px)}
 .rk{gap:10px}
+
+/* ===== anatomical body ===== */
+.bcard{padding:14px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,rgba(234,97,19,.10),transparent 60%),var(--card)}
+.bfig{max-width:420px;margin:0 auto}
+.bsvg{width:100%;height:auto;max-height:400px;display:block}
+.bs0{stop-color:color-mix(in srgb,var(--text) 14%,var(--card))}.bs1{stop-color:color-mix(in srgb,var(--text) 6%,var(--card))}
+.b-sil path,.b-sil ellipse{fill:url(#bsil);stroke:color-mix(in srgb,#EA6113 35%,transparent);stroke-width:.8}
+.b-floor{fill:none;stroke:rgba(234,97,19,.35);stroke-width:1}.b-floor2{fill:rgba(234,97,19,.18);filter:url(#bblur)}
+.bm path{fill:color-mix(in srgb,var(--text) 5%,transparent);stroke:color-mix(in srgb,var(--text) 18%,transparent);stroke-width:.7;transition:fill .25s,opacity .25s;cursor:pointer}
+.bm.on path{fill:#EA6113;fill-opacity:var(--t);stroke:rgba(255,170,90,.7)}
+.bm.hot path{filter:drop-shadow(0 0 5px rgba(234,97,19,.75))}
+.bm.sel path{stroke:var(--text);stroke-width:1.6}
+.bm:focus{outline:none}.bm:focus-visible path{stroke:var(--text);stroke-width:2}
+.b-lab{font-size:13px;font-weight:700;fill:var(--muted)}
+.bleg{display:flex;align-items:center;gap:8px;justify-content:center;font-size:12px;color:var(--muted);margin:4px 0 10px}
+.bleg i{width:96px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(234,97,19,.25),#EA6113)}
+.blist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#EA6113;opacity:var(--t);vertical-align:0}
+
+.b-aura path{fill:rgba(234,97,19,.30);stroke:rgba(234,97,19,.5);stroke-width:4;filter:url(#bblur)}
+.b-sil path{fill:url(#bsil);stroke:rgba(240,130,60,.55);stroke-width:.9}
+.bs0{stop-color:color-mix(in srgb,#EA6113 14%,var(--card))}.bs1{stop-color:color-mix(in srgb,#EA6113 5%,var(--card))}
+.bm path{fill:rgba(234,97,19,.06);stroke:rgba(240,130,60,.32);stroke-width:.6}
+
+/* ===== Muscle map ===== */
+:root{--mm-zero:color-mix(in srgb,var(--text) 22%,transparent);--mm-stage:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(234,97,19,.16),transparent 70%),linear-gradient(180deg,#F4F1EE,#E9E5E1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mm-stage:radial-gradient(ellipse 70% 60% at 50% 34%,#3f2619,#1f1a18 62%,#181514)}}
+:root[data-theme="dark"]{--mm-stage:radial-gradient(ellipse 70% 60% at 50% 34%,#3f2619,#1f1a18 62%,#181514)}
+.mm-card{padding:0;overflow:hidden}
+.mm-stage{background:var(--mm-stage);padding:10px 6px 8px;border-bottom:1px solid var(--line)}
+.mm-map{position:relative;isolation:isolate;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1}
+.mm-map img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.mm-svg{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:hard-light}
+.mm-p{cursor:pointer;stroke:transparent;stroke-width:4;transition:fill .35s ease,opacity .35s ease,stroke .2s;-webkit-tap-highlight-color:transparent}
+.mm-p.l0n{fill:transparent}
+.mm-p.l2nd{fill:#EA6113;opacity:.22}
+.mm-p.l0{fill:#8A3F22;opacity:.8}.mm-p.l1{fill:#C9501C;opacity:.82}.mm-p.l2{fill:#EA6113;opacity:.86}.mm-p.l3{fill:#F59E0B;opacity:.9}
+.mm-p.sel{stroke:#fff;stroke-width:5;opacity:1}
+.mm-p.sel.l0n{fill:rgba(255,255,255,.12)}
+.mm-views{display:flex;justify-content:space-around;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:-2px}
+.mm-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 14px 0;font-size:11.5px;font-weight:650;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.mm-scale i{display:block;height:6px;border-radius:3px;margin-bottom:5px}
+.mm-note{text-align:center;padding:4px 14px 0}
+.mm-out{display:block;min-height:22px;text-align:center;font-weight:750;padding:8px 14px 0;font-variant-numeric:tabular-nums}
+.mm-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px 14px}
+.mm-b{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:14px;border:1px solid transparent;background:color-mix(in srgb,var(--text) 4%,transparent);color:var(--text);font:inherit;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+.mm-b i{width:9px;height:9px;border-radius:50%;flex:none}
+.mm-b span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-b b{font-weight:800}.mm-b em{font-style:normal;font-size:12px;color:var(--muted)}
+.mm-b.on{background:var(--glass-bg,var(--soft));border-color:rgba(234,97,19,.55);box-shadow:inset 0 1px 0 var(--glass-hi,transparent),0 0 0 3px rgba(234,97,19,.14);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.mm-b:focus-visible,.mm-exb:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.mm-sh-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mm-sh-n{text-align:right}.mm-sh-n b{display:block;font-size:34px;font-weight:850;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.mm-sh-n span{font-size:12.5px;color:var(--muted)}
+.mm-sh-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mm-sh-meta span{font-size:12.5px;font-weight:650;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--muted)}
+.mm-sh-meta span.up{color:var(--coral);background:rgba(234,97,19,.12)}
+.mm-ex{display:flex;flex-direction:column;gap:6px}
+.mm-exb{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:left}
+.mm-exb small{display:block;font-size:12px;color:var(--muted)}.mm-exn{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-transparency:reduce){.mm-svg{mix-blend-mode:normal}.mm-p.l0,.mm-p.l1,.mm-p.l2,.mm-p.l3{opacity:.6}.mm-b.on{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}}
+@supports not (mix-blend-mode:hard-light){.mm-svg{mix-blend-mode:normal}.mm-p.l0,.mm-p.l1,.mm-p.l2,.mm-p.l3{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.mm-p{transition:none}}
+@media (prefers-contrast:more){.mm-p.sel{stroke-width:7}}
+@media (min-width:700px){.mm-list{grid-template-columns:repeat(3,1fr)}}
+.mm-sh-h{padding-right:56px}
 </style>
 </head>
 <body>
@@ -2934,22 +2999,12 @@ function deltaTxt(cur,prev,fmt){if(prev==null)return'';const d=cur-prev;if(!d)re
 function rangeSection(){const [a,b]=rangeOf(PRG);const T=rangeTotals(a,b);const pr=prevRange(PRG,a,b);const PT=pr?rangeTotals(pr[0],pr[1]):null;const cmp=PT&&PT.sessions>0?PT:null;
   const weeks=Math.max(1,Math.round((Math.min(pd(b),pd(todayS()))-pd(a))/864e5/7+0.5));const target=(ST.settings.weeklyTarget||4)*weeks;
   const lab={week:'This week',month:'This month','3m':'Last 3 months',all:'All time'}[PRG];
-  let h=`<div class="sec" id="ranges"><div class="h2">Overview</div></div><div class="seg" role="group" aria-label="Time range">${[['week','Week'],['month','Month'],['3m','3 months'],['all','All']].map(([v,l])=>`<button class="${PRG===v?'on':''}" aria-pressed="${PRG===v}" onclick="PRG='${v}';MSEL=null;rProgress()">${l}</button>`).join('')}</div>`;
+  let h=`<div class="sec" id="ranges"><div class="h2">Overview</div></div><div class="seg" role="group" aria-label="Time range">${[['week','Week'],['month','Month'],['3m','3 months'],['all','All']].map(([v,l])=>`<button class="${PRG===v?'on':''}" aria-pressed="${PRG===v}" onclick="PRG='${v}';rProgress()">${l}</button>`).join('')}</div>`;
   if(!T.sessions){h+=`<div class="empty" style="margin-top:12px">Nothing finished ${lab.toLowerCase()==='all time'?'yet':lab.toLowerCase()}. Every story of becoming starts with one session; finish a workout and your totals appear here.</div>`;return h}
   const cell=(l,v,d,note)=>`<div class="m3"><div class="m3-l">${l}</div><div class="m3-v">${v}</div>${d?`<div class="m3-d">${d}</div>`:''}${note?`<div class="m3-d">${note}</div>`:''}</div>`;
   h+=`<div class="meta3 rgrid" style="margin-top:12px">${cell('Workouts',T.sessions,cmp&&deltaTxt(T.sessions,cmp.sessions),PRG==='all'?'':`goal ${target}`)}${cell('Time trained',T.mins?fmtHM(T.mins):'—',cmp&&T.mins&&cmp.mins?deltaTxt(T.mins,cmp.mins,fmtHM):'')}${cell('Working sets',T.sets,cmp&&deltaTxt(T.sets,cmp.sets))}${cell('Volume',fmtMass(T.vol),cmp&&deltaTxt(T.vol,cmp.vol,fmtMass))}${cell('Records beaten',T.prs,'')}${cell('Goal kept',PRG==='all'?'—':Math.min(100,Math.round(T.sessions/target*100))+'%','')}</div>`;
   h+=`<details class="how"><summary>How these are counted</summary><div class="small">Only completed workouts count. Working sets exclude warm-up sets. Volume adds up weight × reps of completed working sets with external load (warm-ups are left out; one-side sets count both sides; assisted, timed and distance sets are left out). Time uses your arrival and leaving times. ${cmp?'Comparisons use the previous equal period.':'No comparison is shown because the previous period has no workouts.'}</div></details>`;
   return h+muscleSection(a,b,lab)}
-function muscleSection(a,b,lab){const M=muscleSets(a,b);const max=Math.max(1,...REGIONS.map(m=>M.P[m]));const tot=REGIONS.reduce((s,m)=>s+M.P[m],0);
-  let h=`<div class="sec"><div class="h2">Sets per muscle</div><span class="small">${lab}</span></div>`;if(!tot)return h+`<div class="empty">No working sets logged in this period.</div>`;
-  const f=m=>{const v=M.P[m];return v?`fill="var(--coral)" fill-opacity="${(0.18+0.82*v/max).toFixed(2)}"`:'fill="var(--soft2)"'};
-  const R=(m,shape)=>`<g class="mreg ${MSEL===m?'sel':''}" role="button" tabindex="0" aria-label="${m}: ${M.P[m]} sets" onclick="selMuscle('${m}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selMuscle('${m}')}">${shape.replace(/<(ellipse|rect|path)/g,`<$1 ${f(m)} stroke="var(--line)"`)}</g>`;
-  const body=(x0,front)=>`<g transform="translate(${x0},0)"><circle cx="60" cy="18" r="13" fill="var(--soft2)" stroke="var(--line)"/>${front?R('Shoulders','<ellipse cx="33" cy="48" rx="11" ry="9"/><ellipse cx="87" cy="48" rx="11" ry="9"/>')+R('Chest','<rect x="40" y="40" width="40" height="24" rx="9"/>')+R('Core','<rect x="44" y="67" width="32" height="40" rx="9"/>')+R('Biceps','<rect x="20" y="58" width="13" height="32" rx="6.5"/><rect x="87" y="58" width="13" height="32" rx="6.5"/>')+R('Hips','<path d="M47 110 h26 l-8 16 h-10 z"/>')+R('Quads','<rect x="38" y="112" width="20" height="52" rx="10"/><rect x="62" y="112" width="20" height="52" rx="10"/>'):R('Shoulders','<ellipse cx="33" cy="48" rx="11" ry="9"/><ellipse cx="87" cy="48" rx="11" ry="9"/>')+R('Back','<path d="M42 38 h36 l2 34 -8 34 h-24 l-8 -34 z"/>')+R('Triceps','<rect x="20" y="58" width="13" height="32" rx="6.5"/><rect x="87" y="58" width="13" height="32" rx="6.5"/>')+R('Glutes','<ellipse cx="50" cy="118" rx="11" ry="10"/><ellipse cx="70" cy="118" rx="11" ry="10"/>')+R('Hamstrings','<rect x="38" y="131" width="20" height="36" rx="10"/><rect x="62" y="131" width="20" height="36" rx="10"/>')}${R('Forearms','<rect x="17" y="93" width="12" height="30" rx="6"/><rect x="91" y="93" width="12" height="30" rx="6"/>')}${front?'<rect x="40" y="168" width="16" height="40" rx="8" fill="var(--soft2)" stroke="var(--line)"/><rect x="64" y="168" width="16" height="40" rx="8" fill="var(--soft2)" stroke="var(--line)"/>':R('Calves','<rect x="40" y="170" width="16" height="38" rx="8"/><rect x="64" y="170" width="16" height="38" rx="8"/>')}<text x="60" y="226" text-anchor="middle" font-size="11" fill="var(--muted)">${front?'Front':'Back'}</text></g>`;
-  h+=`<div class="card mcard2"><svg viewBox="0 0 260 232" class="mbody" role="group" aria-label="Body diagram of sets per muscle. The list next to it has the same numbers.">${body(4,true)}${body(136,false)}</svg><ul class="mlist">${REGIONS.filter(m=>M.P[m]||M.S[m]).sort((x,y)=>M.P[y]-M.P[x]).map(m=>`<li><button class="${MSEL===m?'on':''}" onclick="selMuscle('${m}')"><span>${m}</span><b>${M.P[m]}</b>${M.S[m]?`<em>+${Math.round(M.S[m]*10)/10}</em>`:''}</button></li>`).join('')}</ul></div>`;
-  h+=`<div class="small" style="margin-top:6px">Number = working sets where it’s a main muscle. “+” = an estimate from sets where it helps (counted as half a set). Not a measure of muscle activation.</div>`;
-  if(MSEL){const ex=Object.entries(M.EX[MSEL]).sort((x,y)=>y[1]-x[1]);const have=ST.setup&&Array.isArray(ST.setup.equip)?ST.setup.equip:null;const sugg=EX_LIB.filter(x=>exMuscles(x.name).prim.indexOf(MSEL)>=0&&(!have||exFeasible(x.name,have))&&!M.EX[MSEL][x.name]).slice(0,6);
-    h+=`<div class="card" style="margin-top:10px"><div class="h2" style="font-size:16px">${MSEL} · ${M.P[MSEL]} set${M.P[MSEL]===1?'':'s'}</div>${ex.length?`<div class="small" style="margin-top:6px">${ex.map(([n,c])=>H(n)+' ('+c+')').join(', ')}</div>`:'<div class="small" style="margin-top:6px">Not trained as a main muscle in this period.</div>'}${sugg.length?`<div class="cap" style="margin:12px 0 6px">Other exercises for ${MSEL.toLowerCase()}${have?' with your equipment':''}</div><div class="chipwrap">${sugg.map(x=>`<button class="chip" onclick="openEx(${J(x.name)})">${H(x.name)}</button>`).join('')}</div>`:''}</div>`}
-  return h}
 function selMuscle(m){MSEL=MSEL===m?null:m;rProgress();const el=document.querySelector('#t-progress .mcard2');if(el)el.scrollIntoView({block:'nearest'})}
 
 /* ---------- milestones (derived from history, never stored as facts) ---------- */
@@ -3454,7 +3509,7 @@ function rProgress(){rProgress0();const el=$('t-progress');const head=el.querySe
     h=daPeriodBar(R)+`<div class="dcmp small">Changes compare with ${daCmpTxt(R)}.</div><div class="dgrid">${daRingsCard(R,g)}${daInsightsCard(R)}</div>${daTiles(R,S,P,ser)}`}
   const box=document.createElement('div');box.className='dash';box.innerHTML=h;
   if(old&&old.classList.contains('card'))old.replaceWith(box);else head.after(box);
-  if(any){const s2=el.querySelector('.stats2');const after=document.createElement('div');after.innerHTML=rtSection()+daExSection(R)+muscleSection(R.a,R.end,R.label).replace(/<ul class="mlist">[\s\S]*?<\/ul>/,'').replace(/<div class="small" style="margin-top:6px">Number = [\s\S]*?<\/div>/,'')+daMuscleTable(R);(s2||box).after(after);
+  if(any){const s2=el.querySelector('.stats2');const after=document.createElement('div');after.innerHTML=rtSection()+daExSection(R)+muscleSection(R.a,R.end,R.label,R.pa,R.pb)+daMuscleTable(R);(s2||box).after(after);
     const box2=document.createElement('div');box2.innerHTML=milestonesSection();const sp=el.querySelector('#power');(sp||after).after(box2)}
   requestAnimationFrame(()=>{el.querySelectorAll('.dr-f').forEach(c=>{c.getBoundingClientRect();c.style.strokeDashoffset=c.dataset.off});if(typeof countUp==='function')countUp(box)})}
 
@@ -4459,6 +4514,71 @@ restCard=function(where){const T=ST.timer;if(!T)return'';if(where==='g'||(where=
   <div class="rk-ctl"><button class="rk-b" onclick="restAdj(-${step})" aria-label="${step} seconds less">−${step}</button><button class="rk-pp" onclick="restToggle()" aria-label="${T.paused?'Resume':'Pause'}">${T.paused?ic('play',22,'fill'):ic('pause',22)}</button><button class="rk-b" onclick="restAdj(${step})" aria-label="${step} seconds more">+${step}</button></div>
   <div class="rk-ctl two"><button class="rk-b" onclick="restMore()">More</button><button class="rk-b" onclick="restSkip()">Skip rest</button></div>
   ${where==='sh'&&T.k&&ST.workoutLog[T.k]?`<button class="rk-b wide" onclick="closeSheet();startSession('${T.k}')">${ic('dumbbell',16)}Open workout</button>`:''}</div>`};
+
+/* ===================== MUSCLE MAP (Progress · Sets per muscle) =====================
+   Artwork: assets/muscle-map/body.png (supplied, unchanged) + SVG masks in the same 1254×1254 space.
+   Masks are the left half of each figure; each is mirrored around its figure's centerline (x=330 front, x=927 back).
+   Map region → Ginou muscle id (REGIONS):
+     Chest→Chest · Shoulders→Shoulders · Biceps→Biceps · Triceps→Triceps · Forearms→Forearms
+     Abs + Obliques→Core · Upper back + Lats + Lower back→Back (one Back total, no invented sub-totals)
+     Glutes→Glutes · Quads→Quads · Hamstrings→Hamstrings · Calves→Calves · Adductors→Hips   */
+const MM_REG=[
+['Chest','Chest',330,'M327 235 Q325 216 257 220 Q217 252 215 293 Q240 351 314 325 Q334 319 327 235Z'],
+['Shoulders','Shoulders',330,'M250 226 C208 199 145 244 157 321 Q179 299 209 293 Q220 251 250 226Z'],
+['Shoulders','Shoulders',927,'M849 231 C811 191 747 249 752 311 Q767 292 799 287 Q831 267 849 231Z'],
+['Biceps','Biceps',330,'M208 301 Q164 317 143 389 Q149 438 176 411 Q221 344 208 301Z'],
+['Forearms','Forearms',330,'M131 395 Q102 419 91 468 L60 560 L88 574 Q119 525 147 495 Q167 459 171 423 Q142 439 131 395Z'],
+['Forearms','Forearms',927,'M722 401 Q696 427 684 486 L658 568 L684 577 Q718 522 743 495 Q763 469 771 418 Q746 460 722 401Z'],
+['Abs','Core',330,'M326 329 Q298 332 276 352 Q282 392 282 424 Q281 490 307 523 L327 524Z'],
+['Obliques','Core',330,'M230 350 Q252 382 239 446 Q229 486 294 516 Q273 472 273 409Z'],
+['Quads','Quads',330,'M204 643 Q186 733 216 802 Q239 767 260 811 Q294 796 294 738 L281 652 Q246 640 204 643Z'],
+['Adductors','Hips',330,'M289 654 L324 661 Q316 702 302 733Z'],
+['Calves','Calves',330,'M200 858 Q186 880 186 915 Q188 948 200 966 Q210 940 212 905 Q211 878 200 858Z M258 872 Q272 895 272 925 Q270 952 260 968 Q248 945 247 915 Q248 890 258 872Z'],
+['Upper back','Back',927,'M889 173 L818 213 Q866 214 924 349 L924 231Z M852 236 Q829 273 803 293 Q819 337 882 304Z'],
+['Lats','Back',927,'M814 322 Q830 342 884 308 L912 355 L882 422 Q835 398 814 322Z'],
+['Lower back','Back',927,'M888 425 L920 358 L923 493 L912 493Z'],
+['Triceps','Triceps',927,'M796 295 Q744 308 733 392 Q740 460 771 411 Q819 347 796 295Z'],
+['Glutes','Glutes',927,'M922 503 Q832 495 827 529 L814 590 Q848 638 913 617 Q928 609 922 503Z'],
+['Hamstrings','Hamstrings',927,'M801 644 Q785 725 815 807 Q847 784 866 852 Q885 796 899 655Z'],
+['Adductors','Hips',927,'M906 654 L922 659 L898 737Z'],
+['Calves','Calves',927,'M816 839 C763 903 765 975 799 1002 Q817 1017 827 978 Q866 1020 865 930 Q861 879 845 850Z']];
+const MM_COL=['#8A3F22','#C9501C','#EA6113','#F59E0B'];
+/* totals: each completed working set counts once per primary muscle (secondary kept separate, half weight shown as +n). Cardio never counts. */
+function mmTotals(a,b){const P={},S={},EX={},DAYS={};let unmapped=0;REGIONS.forEach(m=>{P[m]=0;S[m]=0;EX[m]={};DAYS[m]=new Set()});
+  if(a)Object.keys(ST.workoutLog).forEach(k=>{if(k<a||k>b)return;const r=ST.workoutLog[k];if(!r||!Array.isArray(r.sections))return;r.sections.forEach(s=>(s.exs||[]).forEach(e=>{if(isCardio(e))return;
+    const n=(e.sets||[]).filter(x=>x&&x.done&&x.t!=='warm').length;if(!n)return;const mm=exMuscles(e.n)||{prim:[],sec:[]};const prim=[...new Set(mm.prim||[])].filter(m=>P[m]!=null);const sec=[...new Set(mm.sec||[])].filter(m=>P[m]!=null&&prim.indexOf(m)<0);
+    if(!prim.length&&!sec.length){unmapped+=n;return}
+    prim.forEach(m=>{P[m]+=n;DAYS[m].add(k);const x=EX[m][e.n]=EX[m][e.n]||{n:0,last:k};x.n+=n;if(k>x.last)x.last=k});sec.forEach(m=>{S[m]+=n/2})}))});
+  return{P,S,EX,DAYS,unmapped}}
+function mmWeeks(a,b){const end=Math.min(pd(b),pd(todayS()));return Math.max(1,Math.round(((end-pd(a))/864e5+1)/7))}
+function mmThr(a,b){const k=mmWeeks(a,b);return[3,7,11].map(x=>Math.round(x*k))}
+function mmLevel(v,T){return!v?-1:v<=T[0]?0:v<=T[1]?1:v<=T[2]?2:3}
+let MM=null;
+function muscleSection(a,b,lab,pa,pb){if(!pa){const pr=typeof DP!=='undefined'&&DP.id?null:(typeof prevRange==='function'&&typeof PRG!=='undefined'?prevRange(PRG,a,b):null);if(pr){pa=pr[0];pb=pr[1]}}
+  const T=mmTotals(a,b),PV=pa?mmTotals(pa,pb):null,TH=mmThr(a,b);MM={a,b,lab,T,PV,TH};const tot=REGIONS.reduce((s,m)=>s+T.P[m],0);
+  let h=`<div class="sec"><div class="h2">Sets per muscle</div><span class="small">${lab}</span></div>`;
+  if(!tot&&!REGIONS.some(m=>T.S[m]))return h+`<div class="empty">No working sets logged in this period.${T.unmapped?` ${T.unmapped} set${T.unmapped===1?'':'s'} came from exercises without muscle information.`:''}</div>`;
+  const lvl=m=>mmLevel(T.P[m],TH);
+  const paths=MM_REG.map(([sub,m,x,d])=>{const L=lvl(m);const only2=L<0&&T.S[m]>0;return [0,1].map(mi=>`<path d="${d}"${mi?` transform="translate(${2*x} 0) scale(-1 1)"`:''} data-m="${m}" class="mm-p ${L>=0?'l'+L:only2?'l2nd':'l0n'} ${MSEL===m?'sel':''}" onclick="mmSel('${m}')"><title>${sub}</title></path>`).join('')}).join('');
+  const order=REGIONS.slice().sort((x,y)=>T.P[y]-T.P[x]||T.S[y]-T.S[x]||REGIONS.indexOf(x)-REGIONS.indexOf(y));
+  h+=`<div class="card mm-card"><div class="mm-stage"><div class="mm-map"><img src="assets/muscle-map/body.png" alt="" width="1254" height="1254" decoding="async"><svg viewBox="0 0 1254 1254" class="mm-svg" aria-hidden="true">${paths}</svg></div>
+  <div class="mm-views" aria-hidden="true"><span>Front</span><span>Back</span></div></div>
+  <div class="mm-scale" role="img" aria-label="Colour scale: ${['1 to '+TH[0],(TH[0]+1)+' to '+TH[1],(TH[1]+1)+' to '+TH[2],(TH[2]+1)+' or more'].join(', ')} sets">${[['0',null],['1–'+TH[0],0],[(TH[0]+1)+'–'+TH[1],1],[(TH[1]+1)+'–'+TH[2],2],[(TH[2]+1)+'+',3]].map(([l,i])=>`<span><i style="background:${i==null?'var(--mm-zero)':MM_COL[i]}"></i>${l}</span>`).join('')}</div>
+  <div class="mm-note small">Sets in ${H(lab.toLowerCase())}${mmWeeks(a,b)>1?` · scale grows with the ${mmWeeks(a,b)} weeks shown`:''}</div>
+  <output class="mm-out" aria-live="polite">${MSEL?mmOut(MSEL):''}</output>
+  <div class="mm-list" role="group" aria-label="Muscles">${order.map(m=>{const L=lvl(m);return `<button class="mm-b ${MSEL===m?'on':''}" data-m="${m}" aria-pressed="${MSEL===m}" onclick="mmSel('${m}')"><i style="background:${L>=0?MM_COL[L]:'var(--mm-zero)'}"></i><span>${m}</span><b>${T.P[m]}</b>${T.S[m]?`<em>+${Math.round(T.S[m]*10)/10}</em>`:''}</button>`}).join('')}</div></div>`;
+  h+=`<div class="small" style="margin-top:6px">Colour shows completed working sets where it’s a main muscle. “+” is an estimate from sets where it helps (half a set each). Not recovery, injury risk or growth.${T.unmapped?` ${T.unmapped} set${T.unmapped===1?'':'s'} from exercises without muscle information aren’t shown.`:''}</div>`;
+  return h}
+function mmOut(m){if(!MM)return'';const v=MM.T.P[m];return `${m} · ${v} set${v===1?'':'s'}`}
+function mmSel(m){MSEL=m;document.querySelectorAll('.mm-p').forEach(p=>p.classList.toggle('sel',p.dataset.m===m));document.querySelectorAll('.mm-b').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const o=document.querySelector('.mm-out');if(o)o.textContent=mmOut(m);mmSheet(m)}
+function mmSheet(m){if(!MM)return;const T=MM.T,v=T.P[m],s=T.S[m],pv=MM.PV?MM.PV.P[m]:null;const ex=Object.entries(T.EX[m]).sort((x,y)=>y[1].n-x[1].n);
+  const d=pv==null?'':v===pv?'Same as the previous period':`${v>pv?'+':'−'}${Math.abs(v-pv)} vs the previous period (${pv})`;
+  const subs=[...new Set(MM_REG.filter(r=>r[1]===m).map(r=>r[0]))];
+  openSheet(`<div class="mm-sh"><div class="mm-sh-h"><div><div class="sh-t">${m}</div>${subs.length>1||subs[0]!==m?`<div class="sh-s">${subs.join(' · ')}${m==='Back'?' · one total for the whole back':''}</div>`:''}</div><div class="mm-sh-n"><b>${v}</b><span>set${v===1?'':'s'}</span></div></div>
+  <div class="mm-sh-meta">${d?`<span class="${pv!=null&&v>pv?'up':''}">${d}</span>`:''}${s?`<span>+${Math.round(s*10)/10} estimated from helper sets</span>`:''}<span>${MM.lab}</span></div>
+  ${ex.length?`<div class="cap" style="margin:14px 0 6px">Exercises</div><div class="mm-ex">${ex.map(([n,x])=>`<button class="mm-exb" onclick="closeSheet();openEx(${J(n)})"><span><b>${H(n)}</b><small>Last ${sDate(x.last)}</small></span><span class="mm-exn">${x.n}${ic('chev',15)}</span></button>`).join('')}</div>`:`<div class="small" style="margin-top:12px">${v?'':'No sets for this muscle in this period.'}</div>`}</div>`)}
+/* names like "Calf raise" fell back to the broad Legs group (counted as Quads); map calf work to Calves */
+const _exMuscles=exMuscles;exMuscles=function(n){const k=String(n||'').toLowerCase();if(/\bcalf|\bcalves/.test(k)&&!MEDIA_L[k]&&!PRIM_EXTRA[k]){const c=customEx(n);if(!(c&&c.meta&&(c.meta.prim||[]).length))return{prim:['Calves'],sec:[]}}return _exMuscles(n)};
 
 /* ================= BOOT ================= */
 load();try{trackMigrate()}catch(_){};ST.exVideos=ST.exVideos||{};ST.settings=Object.assign({},SET_DEF,ST.settings);applyTheme();
