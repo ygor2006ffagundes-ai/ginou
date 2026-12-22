@@ -348,3 +348,25 @@ function tlPickX(ev,S,W){if(ev.target.classList.contains('tl-seg'))return;const 
 function sDate(k){const d=pd(k);return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
 function hmRange(a,b){const A=clock12(a),B=b?clock12(b):'';if(!B)return A;return (A.slice(-2)===B.slice(-2)?A.slice(0,-3):A)+'–'+B}
 function segRange(a,b){const o={hour:'numeric',minute:'2-digit'};if(b-a<120000)o.second='2-digit';const f=x=>new Date(x).toLocaleTimeString('en-US',o);return f(a)+' – '+f(b)}
+
+/* ===================== REST CLOCK v2 (Liquid Glass) ===================== */
+function rcDid(T){const r=T.k&&ST.workoutLog[T.k];const e=r&&r.sections[T.si]&&r.sections[T.si].exs[T.ei];const s=e&&T.ti!=null&&e.sets[T.ti];if(!e||T.ti==null||T.ti<0)return'';
+  const m=e.mode||'weight';const v=s&&s.done?(m==='time'?(s.sec||0)+'s':m==='dist'?(s.dist||0)+dunit():(s.w?toDisp(s.w)+' '+unit()+' × ':'')+(s.r||0)):'';return `${H(e.n)} · set ${T.ti+1}/${e.sets.length}${v?' · '+v:''}`}
+function rcEnds(T){if(T.paused)return'Paused';const d=new Date(T.end);return 'Ends '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+restCard=function(where){const T=ST.timer;if(!T)return'';if(where==='g'||(where==='s'&&!ST.settings.restBig))return restCompact(where);
+  const st=restState(),ready=st==='ready'&&T.start,step=restStep(),c=restCtx();const gid='rcg-'+where;const nx=String(c.next||'').replace(/^Next: /,'');const did=rcDid(T);
+  const fin=st==='resting'&&restLeft()<=5;const pct=ready?1:restPct();
+  const ring=`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#EA6113"/></linearGradient></defs><circle cx="50" cy="50" r="44" class="rk-tr"/><circle cx="50" cy="50" r="44" class="rk-pr" stroke="url(#${gid})" ${ready?'':'data-rs="ring"'} stroke-dasharray="${RING.toFixed(1)}" stroke-dashoffset="${(RING*(1-pct)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg>`;
+  const min=where==='s'?`<button class="rk-min" onclick="ST.settings.restBig=false;save();restRenderAll()" aria-label="Make the rest timer smaller">${ic('down',16)}</button>`:'';
+  const ctx=`<div class="rk-ctx">${did?`<span class="rk-did">${did}</span>`:''}${nx?`<span class="rk-nx">${ic('chev',13)}${H(nx)}</span>`:''}</div>`;
+  if(ready){const w=T.waiting;return `<div class="rk glass ready ${w?'wait':''}" data-rc="${where}" role="timer" aria-label="Rest complete, extra rest ${otTxt()}">${min}
+    <div class="rk-top"><span class="rk-chip ot"><i></i>${w?'Waiting for equipment':'Rest complete'}</span></div>
+    <div class="rk-ring">${ring}<div class="rk-in"><span class="rk-cap">${w?'Waiting':'Extra rest'}</span><b class="rk-t ot" data-rs="ot">${otTxt()}</b><span class="rk-sub">Planned ${fmtClock(T.plan||T.dur)}</span></div></div>${ctx}
+    <div class="rk-ctl two"><button class="rk-b" onclick="restAdj(${step})" aria-label="Extend rest by ${step} seconds">+${step}s</button><button class="rk-b" onclick="restMore()">More</button></div>
+    <button class="rk-go" onclick="restNext()">${ic('play',17,'fill')}Start next set</button></div>`}
+  return `<div class="rk glass ${st} ${fin?'final':''}" data-rc="${where}" role="timer" aria-label="Rest timer">${min}
+  <div class="rk-top"><span class="rk-chip"><i></i>${T.paused?'Paused':'Resting'}</span></div>
+  <div class="rk-ring">${ring}<div class="rk-in"><span class="rk-cap">${ic('bell',13)}${rcEnds(T)}</span><b class="rk-t" data-rs="t" aria-live="off">${restDigits(restLeft())}</b><span class="rk-sub">of ${fmtClock(T.plan||T.dur)}</span></div></div>${ctx}
+  <div class="rk-ctl"><button class="rk-b" onclick="restAdj(-${step})" aria-label="${step} seconds less">−${step}</button><button class="rk-pp" onclick="restToggle()" aria-label="${T.paused?'Resume':'Pause'}">${T.paused?ic('play',22,'fill'):ic('pause',22)}</button><button class="rk-b" onclick="restAdj(${step})" aria-label="${step} seconds more">+${step}</button></div>
+  <div class="rk-ctl two"><button class="rk-b" onclick="restMore()">More</button><button class="rk-b" onclick="restSkip()">Skip rest</button></div>
+  ${where==='sh'&&T.k&&ST.workoutLog[T.k]?`<button class="rk-b wide" onclick="closeSheet();startSession('${T.k}')">${ic('dumbbell',16)}Open workout</button>`:''}</div>`};
