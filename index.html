@@ -1861,6 +1861,77 @@ button.gt-t{border:0;font:inherit;color:inherit;width:100%}
 #undo-t button{min-height:36px;border-radius:999px;padding:0 14px;background:rgba(234,97,19,.14)}
 @media (prefers-reduced-transparency:reduce){#undo-t{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){#undo-t{border-color:var(--text)}}
+
+/* ===== design refresh ===== */
+/* week strip: each day is its own tile; today / selected is a solid orange tile */
+.wc-days{gap:6px}
+.wc-days .wc-d{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:16px;background:var(--lg-ctl);border:.5px solid var(--lg-brd);box-shadow:inset 0 1px 0 var(--lg-hi);transition:transform .15s,background .2s}
+.wc-days .wc-d:active{transform:scale(.95)}
+.wc-days .wc-d .wc-c{outline:none!important;background:transparent!important;width:auto;height:28px;box-shadow:none!important;color:var(--text)}
+.wc-days .wc-d .wc-c b{font-size:17px;font-weight:800}
+.wc-days .wc-d .wc-wd{font-size:11.5px;font-weight:650;color:var(--muted)}
+.wc-days .wc-d .wc-m{font-size:10.5px;min-height:13px;color:var(--muted)}
+.wc-days .wc-d.sel{background:linear-gradient(160deg,#F59E0B,#EA6113);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -12px rgba(234,97,19,.9)}
+.wc-days .wc-d.sel .wc-wd,.wc-days .wc-d.sel .wc-m,.wc-days .wc-d.sel .wc-c,.wc-days .wc-d.sel .wc-m.is-today{color:#fff!important}
+.wc-days .wc-d.today:not(.sel){box-shadow:inset 0 0 0 1.5px rgba(234,97,19,.7),inset 0 1px 0 var(--lg-hi)}
+.wc-days .wc-d .wc-bd{right:-10px;bottom:-2px;width:14px;height:14px}
+/* accent session pill on program cards */
+.tag.tag-acc{background:rgba(234,97,19,.14);color:var(--coral-text,#EA6113);border-color:transparent;font-weight:700}
+/* search + filter */
+.srow{display:flex;gap:10px;align-items:stretch}.srow .searchbar{flex:1;min-width:0}.srow .srow-f{width:48px;height:auto;min-height:48px;border-radius:16px}
+/* section links as small glass pills */
+.sec > .link,.sec > a.link,.sec > button.link{min-height:32px;padding:0 10px 0 12px;border-radius:999px;background:var(--lg-ctl);border:.5px solid var(--lg-brd);box-shadow:inset 0 1px 0 var(--lg-hi);font-size:13px}
+.sec-pill{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(234,97,19,.12);color:var(--coral-text,#EA6113)}
+/* Today's focus card */
+.fc{padding:16px}
+.fc-top{display:flex;gap:12px;align-items:stretch}
+.fc-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.fc-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:750;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.fc-chip i{width:6px;height:6px;border-radius:50%;background:var(--coral)}
+.fc-n{font-size:24px;font-weight:850;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.fc-p{font-size:13px;color:var(--muted)}
+.fc-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:13px;font-weight:650;color:var(--muted)}
+.fc-meta span{display:inline-flex;align-items:center;gap:5px}.fc-meta svg{color:var(--coral)}
+.fc-art{width:112px;flex:none;border-radius:18px;overflow:hidden;position:relative;min-height:112px;background:var(--soft)}
+.fc-art>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fc-art img{width:100%;height:100%;object-fit:cover}
+.fc-mus{margin:12px 0 12px}
+/* exercise rows: number circle on the thumbnail edge, status pills with icons */
+.xcard .xnum{left:auto;right:-9px;top:50%;transform:translateY(-50%);width:24px;height:24px;font-size:12px;background:linear-gradient(135deg,#F59E0B,#EA6113);color:#fff;border:2.5px solid var(--card)}
+.xcard .xb{padding-left:8px}
+.xcard .spill{display:inline-flex;align-items:center;gap:4px}
+.spill.sp-up{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted)}
+.srow .searchbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* ===== simplified Home ===== */
+#t-home .srow{margin-bottom:16px}
+.hg{width:100%;display:flex;align-items:center;gap:14px;padding:18px;border:0;border-radius:24px;text-align:left;font:inherit;color:#1B1008;background:linear-gradient(135deg,#F59E0B,#EA6113);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 32px -18px rgba(234,97,19,.9);margin-bottom:12px}
+.hg-b{flex:1;min-width:0}.hg-t{font-size:20px;font-weight:850;letter-spacing:-.02em}.hg-s{font-size:14px;line-height:1.4;margin-top:6px;opacity:.82;font-weight:600}
+.hg svg text,.hg .ring-t{fill:#1B1008;color:#1B1008}
+.hg:active{transform:scale(.99)}
+.ht{display:flex;gap:12px;padding:14px;border-radius:24px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-height:150px}
+.ht-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;position:relative}
+.ht-n{font-size:22px;font-weight:850;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.ht-art{width:120px;flex:none;border-radius:18px;overflow:hidden;position:relative;background:var(--soft)}
+.ht-art>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ht-art img{width:100%;height:100%;object-fit:cover}
+.ht-go{margin-top:auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#F59E0B,#EA6113);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(234,97,19,.9)}
+.ht-cta{position:absolute;left:52px;bottom:11px;font-size:14px;font-weight:750}
+.ht-pr{height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}.ht-pr i{display:block;height:100%;background:var(--coral)}
+.ht:focus-visible,.hg:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+#t-home .stats2{margin-bottom:4px}
+
+.hg{flex-direction:column;align-items:stretch;gap:14px}
+.hg-top{display:flex;align-items:center;gap:12px}
+.hg .hg-t.wc-msg{font-size:21px!important;line-height:1.2!important;color:#1B1008}
+.hg-w{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.hg-d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;background:rgba(255,255,255,.18);font-variant-numeric:tabular-nums}
+.hg-d i{font-style:normal;font-size:10.5px;font-weight:700;opacity:.7}.hg-d b{font-size:14px;font-weight:800}
+.hg-d.done{background:#1B1008;color:#F59E0B}.hg-d.plan{box-shadow:inset 0 0 0 1.5px rgba(27,16,8,.45)}.hg-d.rest{opacity:.6}
+.hg-d.today{background:#fff;color:#1B1008;box-shadow:0 4px 10px -4px rgba(0,0,0,.35)}
+.hg-d.today.done{background:#1B1008;color:#fff}
+.ht-sd{font-size:12.5px;font-weight:650;color:var(--muted);margin-top:4px}
+.ht-act{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:10px}.ht-act .ht-go{margin-top:0;flex:none}.ht .ht-cta{position:static;font-size:14px;font-weight:750;white-space:nowrap}.ht{min-height:0}.ht-art{min-height:132px}
+.ht .ht-cta.th-go{all:unset;font:inherit;font-size:14px;font-weight:750;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.2}.ht-art{width:min(120px,36%)}.ht-act{min-width:0}
 </style>
 </head>
 <body>
@@ -2241,7 +2312,7 @@ function explainConsistency(){const c=consistency(),w=weekStats();openSheet(`<di
 
 /* ================= PROGRAMS ================= */
 let PF={level:'all',cat:'all'};
-function pcard(p){const sv=ST.saved[p.id];const asg=ST.coach&&(ST.coach.assigned||[]).indexOf(p.id)>=0;return `<button class="pcard" onclick="openProgram('${p.id}')">${art(progKind(p),'prog:'+p.id,'')}<div class="pcard-b"><div class="pcard-t"><span>${H(p.name)}</span>${sv?`<span style="flex:0;color:var(--coral-text)">${ic('bookmark',16,'fill')}</span>`:''}</div><div class="pcard-tags">${p.level!=='Custom'?`<span class="tag lvl-${p.level}">${H(p.level)}</span>`:'<span class="tag">Custom</span>'}<span class="tag">${sessionsOf(p)} session${(sessionsOf(p))===1?'':'s'}</span><span class="tag">${pest(p)}</span>${asg?'<span class="tag sp-done">From coach</span>':''}</div><div class="pcard-d">${H(p.desc||(p.custom?`Your own plan · ${exCount(p.days.reduce((s,d)=>s+totalEx(d),0))}`:CAT[p.cat])||'')}</div></div></button>`}
+function pcard(p){const sv=ST.saved[p.id];const asg=ST.coach&&(ST.coach.assigned||[]).indexOf(p.id)>=0;return `<button class="pcard" onclick="openProgram('${p.id}')">${art(progKind(p),'prog:'+p.id,'')}<div class="pcard-b"><div class="pcard-t"><span>${H(p.name)}</span>${sv?`<span style="flex:0;color:var(--coral-text)">${ic('bookmark',16,'fill')}</span>`:''}</div><div class="pcard-tags">${p.level!=='Custom'?`<span class="tag lvl-${p.level}">${H(p.level)}</span>`:'<span class="tag">Custom</span>'}<span class="tag tag-acc">${sessionsOf(p)} session${(sessionsOf(p))===1?'':'s'}</span><span class="tag">${pest(p)}</span>${asg?'<span class="tag sp-done">From coach</span>':''}</div><div class="pcard-d">${H(p.desc||(p.custom?`Your own plan · ${exCount(p.days.reduce((s,d)=>s+totalEx(d),0))}`:CAT[p.cat])||'')}</div></div></button>`}
 function progProgress(ap){let total=0,done=0;Object.keys(ST.workoutLog).forEach(k=>{const r=ST.workoutLog[k];if(r.planId===ap.id&&k>=ap.start&&k<=ap.end&&r.type!=='rest'){total++;if(r.completed)done++}});return{total,done}}
 let PV=null,PVO={};
 function openProgram(id){PV=id;PVO={0:true};closeSheet();ovShow('o-prog',oProg)}
@@ -2610,9 +2681,9 @@ function rHome0(){
   const unread=notifs().filter(n=>!ST.notifRead[n.id]).length;
   const hr=ST.hr.slice().sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1)[0];
   let h=`<div class="hm-top"><button onclick="go('profile')" aria-label="Profile">${avatar()}</button><div class="hm-greet"><div class="hm-hello">${p.name?greeting()+',':'Welcome to Ginou'}</div><div class="hm-name">${p.name?H(p.name):'Set up your profile'}</div></div>${streakChip()}<button class="icon-btn" onclick="openNotifs()" aria-label="Notifications${unread?', '+unread+' unread':''}">${ic('bell',21)}${unread?`<span class="badge">${unread}</span>`:''}</button></div>${dailyCard()}`;
-  h+=`<button class="searchbar" onclick="openSearch()">${ic('search',18)}<span>Search exercises, routines, programs</span></button>`;
+  h+=`<div class="srow"><button class="searchbar" onclick="openSearch()">${ic('search',18)}<span>Search exercises, routines, programs</span></button><button class="icon-btn srow-f" onclick="go('programs');setTimeout(()=>{typeof pgFilters==='function'&&pgFilters()},250)" aria-label="Filter programs">${ic('list',18)}</button></div>`;
   const acts=activeWorkouts();acts.slice(0,3).forEach(k=>{const r=ST.workoutLog[k],st=sessStats(r);h+=`<button class="cont" style="margin:0 0 12px" onclick="startSession('${k}')"><span class="cont-ic">${ic('play',18,'fill')}</span><div class="lrow-b"><div class="lrow-t">Resume ${H(r.name)}</div><div class="lrow-s">${st.done} of ${st.sets} sets done · ${relDay(k)}</div></div>${ic('chev',18)}</button>`});
-  h+=`<div class="hscroll">${['all'].concat(CATS).map(k=>`<button class="chip ${HCAT===k?'on':''}" onclick="HCAT='${k}';rHome()">${k==='all'?'All':CAT[k]}</button>`).join('')}</div>`;
+  h+=`<div class="hscroll">${['all'].concat(CATS).map(k=>`<button class="chip ${HCAT===k?'on':''}" onclick="HCAT='${k}';rHome()">${k==='all'?'All':catIc(k)+CAT[k]}</button>`).join('')}</div>`;
   const shelf=allProgs().filter(p=>HCAT==='all'?!p.own:p.cat===HCAT);
   h+=`<div class="sec" style="margin-top:16px"><div class="h2">${HCAT==='all'?'Programs':CAT[HCAT]+' programs'}</div><button class="link" onclick="PF.cat='${HCAT}';go('programs')">See all ${ic('chev',14)}</button></div>`;
   h+=`<div class="shelf">${shelf.map(scard).join('')||'<div class="empty" style="flex:1">No programs in this category yet.</div>'}</div>`;
@@ -3576,12 +3647,6 @@ function todayHero(t){const r=ST.workoutLog[t];const sg=r?null:suggestion(t);
     return wrap('Scheduled',H(r.name),meta,thumb,'',`<button class="btn btn-p btn-w th-go" onclick="startSession('${t}')">${ic('play',15,'fill')}Start workout</button>`,det)}
   if(sg&&sg.day.type!=='rest')return wrap('Suggested for today',H(sg.day.name),`Next in ${H(sg.p.name)} · not scheduled yet`,`<span class="th-qs" aria-hidden="true">${ic('bolt',26)}</span>`,'',`<button class="btn btn-p btn-w th-go" onclick="addSuggested('${t}');startSession('${t}')">${ic('play',15,'fill')}Start ${H(sg.day.name)}</button><div class="th-alt"><button class="link" onclick="quickStart('${t}')">Empty workout</button><button class="link" onclick="openAssign('${t}')">Choose another</button></div>`);
   return wrap('Nothing scheduled','Quick start','Start an empty workout and add exercises as you go.',`<span class="th-qs" aria-hidden="true">${ic('bolt',26)}</span>`,'',`<button class="btn btn-p btn-w th-go" onclick="quickStart('${t}')">${ic('play',15,'fill')}Quick start</button><div class="th-alt"><button class="link" onclick="openAssign('${t}')">Choose a workout</button></div>`)}
-function rHome(){rHome0();const el=$('t-home');const c=habitCard();if(c){const box=document.createElement('div');box.innerHTML=c;const secs=[...el.querySelectorAll('.sec')];const pw=secs.find(s=>/Ginou Power/.test(s.textContent));if(pw)pw.before(box);else el.appendChild(box)}
-  const t=todayS();const sec=[...el.querySelectorAll('.sec')].find(s=>/Today's workout|Today’s workout/.test(s.textContent));if(sec){const nx=sec.nextElementSibling;if(nx)nx.remove();sec.remove()}
-  const hero=document.createElement('div');hero.innerHTML=todayHero(t);const anchor=el.querySelector('.daily')||el.querySelector('.hm-top');if(anchor)anchor.after(hero.firstElementChild);else el.prepend(hero.firstElementChild);thPhoto(el.querySelector('.th'));el.querySelectorAll('.cont').forEach(x=>x.remove());el.querySelectorAll('.cons').forEach(x=>x.remove());const wp=[...el.querySelectorAll('.sec')].find(s=>/Weekly progress/.test(s.textContent));if(wp){const n=wp.nextElementSibling;if(n)n.remove();wp.remove()}const cal=document.createElement('div');cal.innerHTML=weekCal();const dl=el.querySelector('.daily');const top=el.querySelector('.hm-top');if(top)top.after(cal.firstElementChild);if(dl)dl.remove();const hr=homeRings();const th=el.querySelector('.th');if(hr&&th){const x=document.createElement('div');x.innerHTML=hr;th.after(x.firstElementChild);requestAnimationFrame(()=>el.querySelectorAll('.hrings .dr-f').forEach(c=>{c.getBoundingClientRect();c.style.strokeDashoffset=c.dataset.off}))}
-  const st=homeStrips();if(st){const y=document.createElement('div');y.innerHTML=st;const after=el.querySelector('.hrings-w')||el.querySelector('.th');if(after)after.after(y.firstElementChild)}
-  const pws=[...el.querySelectorAll(':scope>.sec')].find(s=>/^Ginou Power/.test(s.textContent.trim()));if(pws){const n=pws.nextElementSibling;if(n&&!n.classList.contains('sec'))n.remove();pws.remove()}}
-
 /* Today's workout: full photo card when the workout has a photo (falls back to the thumbnail) */
 function thPhoto(th){if(!th)return;const img=th.querySelector('.th-top>.art img');if(!img||!img.getAttribute('src'))return;const s=img.getAttribute('src');const big=s.replace('assets/thumbs/','assets/');th.style.setProperty('--hero',`url("${big}"),url("${s}")`);th.classList.add('hero')}
 /* coach voice when a workout is waiting today */
@@ -4626,6 +4691,51 @@ function mmSheet(m){if(!MM)return;const T=MM.T,v=T.P[m],s=T.S[m],pv=MM.PV?MM.PV.
   ${ex.length?`<div class="cap" style="margin:14px 0 6px">Exercises</div><div class="mm-ex">${ex.map(([n,x])=>`<button class="mm-exb" onclick="closeSheet();openEx(${J(n)})"><span><b>${H(n)}</b><small>Last ${sDate(x.last)}</small></span><span class="mm-exn">${x.n}${ic('chev',15)}</span></button>`).join('')}</div>`:`<div class="small" style="margin-top:12px">${v?'':'No sets for this muscle in this period.'}</div>`}</div>`)}
 /* names like "Calf raise" fell back to the broad Legs group (counted as Quads); map calf work to Calves */
 const _exMuscles=exMuscles;exMuscles=function(n){const k=String(n||'').toLowerCase();if(/\bcalf|\bcalves/.test(k)&&!MEDIA_L[k]&&!PRIM_EXTRA[k]){const c=customEx(n);if(!(c&&c.meta&&(c.meta.prim||[]).length))return{prim:['Calves'],sec:[]}}return _exMuscles(n)};
+/* ===================== DESIGN REFRESH (reference-inspired) ===================== */
+const CAT_IC={strength:'dumbbell',hypertrophy:'body',functional:'bolt',cardio:'heart',mobility:'leaf',core:'target',calisthenics:'run',endurance:'flame',yours:'user'};
+function catIc(k){return CAT_IC[k]?ic(CAT_IC[k],15):''}
+/* Schedule: compact "Today's focus" card with icon meta and photo on the right */
+function focusCard(r,k){const t=todayS(),st=dayStatus(k),tot=totalEx(r),dn=doneEx(r);const p=r.planId&&getProg(r.planId);const lead=k===t?"Today's focus":k<t?'Logged':'Planned';
+  const dur=durMins(r.timeIn,r.timeOut)?fmtHM(durMins(r.timeIn,r.timeOut)):est(r);const first=(r.sections.find(s=>s.exs.length)||{exs:[]}).exs[0];
+  const img=p?art(progKind(p),'prog:'+p.id,'fc-img'):first?art(exKind(exInfo(first.n).muscle),'ex:'+first.n.toLowerCase(),'fc-img'):'';
+  return `<div class="card fc"><div class="fc-top"><div class="fc-b"><span class="fc-chip"><i></i>${lead}${st!=='up'&&st!=='planned'?' · '+DSL[st]:''}</span><div class="fc-n">${H(r.name)}</div>${p?`<div class="fc-p">${H(p.name)}</div>`:''}
+  <div class="fc-meta"><span>${ic('clock',14)}${dur}</span><span>${ic('dumbbell',14)}${dn?dn+'/':''}${tot} exercise${tot===1?'':'s'}</span>${r.level&&r.level!=='Custom'?`<span>${ic('bolt',14)}${H(r.level)}</span>`:''}</div></div>${img?`<div class="fc-art">${img}</div>`:''}</div>
+  <div class="mus fc-mus">${musclesOf(r).map(m=>`<span class="tag">${H(m)}</span>`).join('')}</div>
+  <button class="btn btn-p btn-w" onclick="startSession('${k}')">${ic('play',16,'fill')}${r.completed?'View or edit log':r.started?'Continue workout':'Start workout'}</button>${dayActions(k)}</div>`}
+const _rScheduleRD=rSchedule;rSchedule=function(){_rScheduleRD();const r=ST.workoutLog[SEL];if(!r||r.type==='rest')return;const el=$('t-schedule');if(!el)return;const btn=[...el.querySelectorAll('.card')].find(c=>c.querySelector('.meta3')&&c.querySelector('.sday-n'));if(btn)btn.outerHTML=focusCard(r,SEL);
+  const sec=[...el.querySelectorAll('.sec')].find(s=>/Exercises/.test(s.textContent));if(sec){const tot=totalEx(r),dn=doneEx(r);const sp=sec.querySelector('.small');if(sp)sp.outerHTML=`<span class="sec-pill">${dn} of ${tot} done</span>`}};
+const _xcardRD=xcard;xcard=function(r,k,si,ei,n){return _xcardRD(r,k,si,ei,n).replace(/<span class="spill (sp-[a-z]+)">/,(m,c)=>m+(c==='sp-done'?ic('check',12):c==='sp-up'?ic('clock',12):c==='sp-progress'?ic('play',11,'fill'):''))};
+
+/* ===================== HOME (simplified, reference layout) =====================
+   Order: greeting → search → weekly goal → two stats → today's workout → programs → recent. */
+function homeToday(t){const r=ST.workoutLog[t];if(!r||r.type==='rest')return todayHero(t);
+  const tot=totalEx(r),st=sessStats(r),p=r.planId&&getProg(r.planId);const first=(r.sections.find(s=>s.exs.length)||{exs:[]}).exs[0];
+  const img=p?art(progKind(p),'prog:'+p.id,''):first?art(exKind(exInfo(first.n).muscle),'ex:'+first.n.toLowerCase(),''):'';
+  const lab=r.completed?'Done':r.started?'In progress':(r.level&&r.level!=='Custom'?r.level:'Scheduled');
+  return `<div class="ht th-h" role="button" tabindex="0" onclick="startSession('${t}')" onkeydown="if(event.key==='Enter')startSession('${t}')">
+  <div class="ht-b"><span class="fc-chip today-tag"><i></i>${H(lab)}</span><div class="ht-n">${H(r.name)}</div>
+  <div class="fc-meta"><span>${ic('clock',14)}${est(r)}</span><span>${ic('dumbbell',14)}${tot} exercise${tot===1?'':'s'}</span></div>
+  ${r.started&&!r.completed?`<div class="ht-sd">${st.done} of ${st.sets} sets done</div>`:''}${r.started&&!r.completed?`<div class="ht-pr"><i style="width:${st.sets?Math.round(st.done/st.sets*100):0}%"></i></div>`:''}
+  <div class="ht-act"><span class="ht-go" aria-hidden="true">${ic(r.completed?'check':'play',18,r.completed?'':'fill')}</span><span class="ht-cta th-go">${r.completed?'View log':r.started?'Resume workout':'Start workout'}</span></div></div>
+  ${img?`<div class="ht-art">${img}</div>`:''}</div>`}
+function rHome(){const t=todayS(),p=ST.profile,w=weekStats();const unread=notifs().filter(n=>!ST.notifRead[n.id]).length;
+  const hr=(ST.hr||[]).slice().sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1)[0];
+  let h=`<div class="hm-top"><button onclick="go('profile')" aria-label="Profile">${avatar()}</button><div class="hm-greet"><div class="hm-hello">${p.name?greeting()+',':'Welcome to Ginou'}</div><div class="hm-name">${p.name?H(p.name):'Set up your profile'}</div></div>${streakChip()}<button class="icon-btn" onclick="openNotifs()" aria-label="Notifications${unread?', '+unread+' unread':''}">${ic('bell',21)}${unread?`<span class="badge">${unread}</span>`:''}</button></div>`;
+  h+=`<div class="srow"><button class="searchbar" onclick="openSearch()">${ic('search',18)}<span>Search exercises, routines, programs</span></button><button class="icon-btn srow-f" onclick="go('programs');setTimeout(()=>{typeof pgFilters==='function'&&pgFilters()},250)" aria-label="Filter programs">${ic('list',18)}</button></div>`;
+  activeWorkouts().filter(k=>k!==t).slice(0,2).forEach(k=>{const r=ST.workoutLog[k],st=sessStats(r);h+=`<button class="cont" style="margin:0 0 12px" onclick="startSession('${k}')"><span class="cont-ic">${ic('play',18,'fill')}</span><div class="lrow-b"><div class="lrow-t">Resume ${H(r.name)}</div><div class="lrow-s">${st.done} of ${st.sets} sets done · ${relDay(k)}</div></div>${ic('chev',18)}</button>`});
+  const left=Math.max(0,w.target-w.done);
+  const ws=weekStart(t);const dots=[0,1,2,3,4,5,6].map(i=>{const k=addD(ws,i),D=pd(k),r=ST.workoutLog[k];const s=dayDone(k)?'done':r&&r.type==='rest'?'rest':r?'plan':'';return `<span class="hg-d ${s} ${k===t?'today':''}" title="${fmtDate(k)}"><i>${D.toLocaleDateString('en-US',{weekday:'narrow'})}</i><b>${D.getDate()}</b></span>`}).join('');
+  h+=`<button class="hg" onclick="selDayGo('${t}')" aria-label="${H(dailyLine())} This week: ${w.done} of ${w.target} workouts, ${w.pct}%. Open schedule"><div class="hg-top"><div class="hg-b"><div class="hg-t wc-msg">${H(dailyLine())}</div><div class="hg-s">${w.done} of ${w.target} workouts this week${left?` · ${left} to go`:' · goal reached'}</div></div>${ring(w.pct,76,8,'currentColor','rgba(0,0,0,.16)',17)}</div><div class="hg-w" aria-hidden="true">${dots}</div></button>`;
+  h+=`<div class="stats2"><button class="stat" onclick="go('progress')"><div class="stat-h"><span>Training time</span><span class="stat-ic">${ic('clock',16)}</span></div><div class="stat-v">${fmtHM(w.mins)}</div><div class="stat-s">this week${(()=>{try{const K=daRings(daRange('week',0)).kcal;return K&&!K.need&&K.v?` · <span class="stat-kcal">≈ ${K.v.toLocaleString('en-US')} kcal</span>`:''}catch(_){return''}})()}</div></button><button class="stat" onclick="logHR()"><div class="stat-h"><span>Heart rate</span><span class="stat-ic">${ic('heart',16)}</span></div>${hr?`<div class="stat-v">${hr.bpm}<small> bpm</small></div><div class="stat-s">${H(hr.kind)} · ${relDay(hr.d)}</div>`:`<div class="stat-v" style="color:var(--muted2)">—</div><div class="stat-s">Tap to add</div>`}</button></div>`;
+  h+=`<div class="sec"><div class="h2">Today's workout</div><button class="link" onclick="selDayGo('${t}')">Schedule ${ic('chev',14)}</button></div>${homeToday(t)}`;
+  h+=`<div class="sec"><div class="h2">Programs</div><button class="link" onclick="PF.cat='${HCAT}';go('programs')">See all ${ic('chev',14)}</button></div>`;
+  h+=`<div class="hscroll">${['all'].concat(CATS).map(k=>`<button class="chip ${HCAT===k?'on':''}" onclick="HCAT='${k}';rHome()">${k==='all'?'All':catIc(k)+CAT[k]}</button>`).join('')}</div>`;
+  const shelf=allProgs().filter(x=>HCAT==='all'?!x.own:x.cat===HCAT);h+=`<div class="shelf" style="margin-top:12px">${shelf.map(scard).join('')||'<div class="empty" style="flex:1">No programs in this category yet.</div>'}</div>`;
+  if(ST.coach&&typeof coachCard==='function')h+=coachCard();
+  const hc=typeof habitCard==='function'?habitCard():'';if(hc)h+=hc;
+  const recent=Object.keys(ST.workoutLog).filter(k=>ST.workoutLog[k].completed&&ST.workoutLog[k].type!=='rest').sort().reverse().slice(0,3);
+  if(recent.length)h+=`<div class="sec"><div class="h2">Recent activity</div><button class="link" onclick="go('progress')">History ${ic('chev',14)}</button></div><div class="card" style="padding:4px 16px">${recent.map(histRow).join('')}</div>`;
+  $('t-home').innerHTML=h;const th=$('t-home').querySelector('.th');if(th&&typeof thPhoto==='function')thPhoto(th)}
 
 /* ================= BOOT ================= */
 load();try{trackMigrate()}catch(_){};ST.exVideos=ST.exVideos||{};ST.settings=Object.assign({},SET_DEF,ST.settings);applyTheme();

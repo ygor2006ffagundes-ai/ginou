@@ -435,3 +435,48 @@ function mmSheet(m){if(!MM)return;const T=MM.T,v=T.P[m],s=T.S[m],pv=MM.PV?MM.PV.
   ${ex.length?`<div class="cap" style="margin:14px 0 6px">Exercises</div><div class="mm-ex">${ex.map(([n,x])=>`<button class="mm-exb" onclick="closeSheet();openEx(${J(n)})"><span><b>${H(n)}</b><small>Last ${sDate(x.last)}</small></span><span class="mm-exn">${x.n}${ic('chev',15)}</span></button>`).join('')}</div>`:`<div class="small" style="margin-top:12px">${v?'':'No sets for this muscle in this period.'}</div>`}</div>`)}
 /* names like "Calf raise" fell back to the broad Legs group (counted as Quads); map calf work to Calves */
 const _exMuscles=exMuscles;exMuscles=function(n){const k=String(n||'').toLowerCase();if(/\bcalf|\bcalves/.test(k)&&!MEDIA_L[k]&&!PRIM_EXTRA[k]){const c=customEx(n);if(!(c&&c.meta&&(c.meta.prim||[]).length))return{prim:['Calves'],sec:[]}}return _exMuscles(n)};
+/* ===================== DESIGN REFRESH (reference-inspired) ===================== */
+const CAT_IC={strength:'dumbbell',hypertrophy:'body',functional:'bolt',cardio:'heart',mobility:'leaf',core:'target',calisthenics:'run',endurance:'flame',yours:'user'};
+function catIc(k){return CAT_IC[k]?ic(CAT_IC[k],15):''}
+/* Schedule: compact "Today's focus" card with icon meta and photo on the right */
+function focusCard(r,k){const t=todayS(),st=dayStatus(k),tot=totalEx(r),dn=doneEx(r);const p=r.planId&&getProg(r.planId);const lead=k===t?"Today's focus":k<t?'Logged':'Planned';
+  const dur=durMins(r.timeIn,r.timeOut)?fmtHM(durMins(r.timeIn,r.timeOut)):est(r);const first=(r.sections.find(s=>s.exs.length)||{exs:[]}).exs[0];
+  const img=p?art(progKind(p),'prog:'+p.id,'fc-img'):first?art(exKind(exInfo(first.n).muscle),'ex:'+first.n.toLowerCase(),'fc-img'):'';
+  return `<div class="card fc"><div class="fc-top"><div class="fc-b"><span class="fc-chip"><i></i>${lead}${st!=='up'&&st!=='planned'?' · '+DSL[st]:''}</span><div class="fc-n">${H(r.name)}</div>${p?`<div class="fc-p">${H(p.name)}</div>`:''}
+  <div class="fc-meta"><span>${ic('clock',14)}${dur}</span><span>${ic('dumbbell',14)}${dn?dn+'/':''}${tot} exercise${tot===1?'':'s'}</span>${r.level&&r.level!=='Custom'?`<span>${ic('bolt',14)}${H(r.level)}</span>`:''}</div></div>${img?`<div class="fc-art">${img}</div>`:''}</div>
+  <div class="mus fc-mus">${musclesOf(r).map(m=>`<span class="tag">${H(m)}</span>`).join('')}</div>
+  <button class="btn btn-p btn-w" onclick="startSession('${k}')">${ic('play',16,'fill')}${r.completed?'View or edit log':r.started?'Continue workout':'Start workout'}</button>${dayActions(k)}</div>`}
+const _rScheduleRD=rSchedule;rSchedule=function(){_rScheduleRD();const r=ST.workoutLog[SEL];if(!r||r.type==='rest')return;const el=$('t-schedule');if(!el)return;const btn=[...el.querySelectorAll('.card')].find(c=>c.querySelector('.meta3')&&c.querySelector('.sday-n'));if(btn)btn.outerHTML=focusCard(r,SEL);
+  const sec=[...el.querySelectorAll('.sec')].find(s=>/Exercises/.test(s.textContent));if(sec){const tot=totalEx(r),dn=doneEx(r);const sp=sec.querySelector('.small');if(sp)sp.outerHTML=`<span class="sec-pill">${dn} of ${tot} done</span>`}};
+const _xcardRD=xcard;xcard=function(r,k,si,ei,n){return _xcardRD(r,k,si,ei,n).replace(/<span class="spill (sp-[a-z]+)">/,(m,c)=>m+(c==='sp-done'?ic('check',12):c==='sp-up'?ic('clock',12):c==='sp-progress'?ic('play',11,'fill'):''))};
+
+/* ===================== HOME (simplified, reference layout) =====================
+   Order: greeting → search → weekly goal → two stats → today's workout → programs → recent. */
+function homeToday(t){const r=ST.workoutLog[t];if(!r||r.type==='rest')return todayHero(t);
+  const tot=totalEx(r),st=sessStats(r),p=r.planId&&getProg(r.planId);const first=(r.sections.find(s=>s.exs.length)||{exs:[]}).exs[0];
+  const img=p?art(progKind(p),'prog:'+p.id,''):first?art(exKind(exInfo(first.n).muscle),'ex:'+first.n.toLowerCase(),''):'';
+  const lab=r.completed?'Done':r.started?'In progress':(r.level&&r.level!=='Custom'?r.level:'Scheduled');
+  return `<div class="ht th-h" role="button" tabindex="0" onclick="startSession('${t}')" onkeydown="if(event.key==='Enter')startSession('${t}')">
+  <div class="ht-b"><span class="fc-chip today-tag"><i></i>${H(lab)}</span><div class="ht-n">${H(r.name)}</div>
+  <div class="fc-meta"><span>${ic('clock',14)}${est(r)}</span><span>${ic('dumbbell',14)}${tot} exercise${tot===1?'':'s'}</span></div>
+  ${r.started&&!r.completed?`<div class="ht-sd">${st.done} of ${st.sets} sets done</div>`:''}${r.started&&!r.completed?`<div class="ht-pr"><i style="width:${st.sets?Math.round(st.done/st.sets*100):0}%"></i></div>`:''}
+  <div class="ht-act"><span class="ht-go" aria-hidden="true">${ic(r.completed?'check':'play',18,r.completed?'':'fill')}</span><span class="ht-cta th-go">${r.completed?'View log':r.started?'Resume workout':'Start workout'}</span></div></div>
+  ${img?`<div class="ht-art">${img}</div>`:''}</div>`}
+function rHome(){const t=todayS(),p=ST.profile,w=weekStats();const unread=notifs().filter(n=>!ST.notifRead[n.id]).length;
+  const hr=(ST.hr||[]).slice().sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1)[0];
+  let h=`<div class="hm-top"><button onclick="go('profile')" aria-label="Profile">${avatar()}</button><div class="hm-greet"><div class="hm-hello">${p.name?greeting()+',':'Welcome to Ginou'}</div><div class="hm-name">${p.name?H(p.name):'Set up your profile'}</div></div>${streakChip()}<button class="icon-btn" onclick="openNotifs()" aria-label="Notifications${unread?', '+unread+' unread':''}">${ic('bell',21)}${unread?`<span class="badge">${unread}</span>`:''}</button></div>`;
+  h+=`<div class="srow"><button class="searchbar" onclick="openSearch()">${ic('search',18)}<span>Search exercises, routines, programs</span></button><button class="icon-btn srow-f" onclick="go('programs');setTimeout(()=>{typeof pgFilters==='function'&&pgFilters()},250)" aria-label="Filter programs">${ic('list',18)}</button></div>`;
+  activeWorkouts().filter(k=>k!==t).slice(0,2).forEach(k=>{const r=ST.workoutLog[k],st=sessStats(r);h+=`<button class="cont" style="margin:0 0 12px" onclick="startSession('${k}')"><span class="cont-ic">${ic('play',18,'fill')}</span><div class="lrow-b"><div class="lrow-t">Resume ${H(r.name)}</div><div class="lrow-s">${st.done} of ${st.sets} sets done · ${relDay(k)}</div></div>${ic('chev',18)}</button>`});
+  const left=Math.max(0,w.target-w.done);
+  const ws=weekStart(t);const dots=[0,1,2,3,4,5,6].map(i=>{const k=addD(ws,i),D=pd(k),r=ST.workoutLog[k];const s=dayDone(k)?'done':r&&r.type==='rest'?'rest':r?'plan':'';return `<span class="hg-d ${s} ${k===t?'today':''}" title="${fmtDate(k)}"><i>${D.toLocaleDateString('en-US',{weekday:'narrow'})}</i><b>${D.getDate()}</b></span>`}).join('');
+  h+=`<button class="hg" onclick="selDayGo('${t}')" aria-label="${H(dailyLine())} This week: ${w.done} of ${w.target} workouts, ${w.pct}%. Open schedule"><div class="hg-top"><div class="hg-b"><div class="hg-t wc-msg">${H(dailyLine())}</div><div class="hg-s">${w.done} of ${w.target} workouts this week${left?` · ${left} to go`:' · goal reached'}</div></div>${ring(w.pct,76,8,'currentColor','rgba(0,0,0,.16)',17)}</div><div class="hg-w" aria-hidden="true">${dots}</div></button>`;
+  h+=`<div class="stats2"><button class="stat" onclick="go('progress')"><div class="stat-h"><span>Training time</span><span class="stat-ic">${ic('clock',16)}</span></div><div class="stat-v">${fmtHM(w.mins)}</div><div class="stat-s">this week${(()=>{try{const K=daRings(daRange('week',0)).kcal;return K&&!K.need&&K.v?` · <span class="stat-kcal">≈ ${K.v.toLocaleString('en-US')} kcal</span>`:''}catch(_){return''}})()}</div></button><button class="stat" onclick="logHR()"><div class="stat-h"><span>Heart rate</span><span class="stat-ic">${ic('heart',16)}</span></div>${hr?`<div class="stat-v">${hr.bpm}<small> bpm</small></div><div class="stat-s">${H(hr.kind)} · ${relDay(hr.d)}</div>`:`<div class="stat-v" style="color:var(--muted2)">—</div><div class="stat-s">Tap to add</div>`}</button></div>`;
+  h+=`<div class="sec"><div class="h2">Today's workout</div><button class="link" onclick="selDayGo('${t}')">Schedule ${ic('chev',14)}</button></div>${homeToday(t)}`;
+  h+=`<div class="sec"><div class="h2">Programs</div><button class="link" onclick="PF.cat='${HCAT}';go('programs')">See all ${ic('chev',14)}</button></div>`;
+  h+=`<div class="hscroll">${['all'].concat(CATS).map(k=>`<button class="chip ${HCAT===k?'on':''}" onclick="HCAT='${k}';rHome()">${k==='all'?'All':catIc(k)+CAT[k]}</button>`).join('')}</div>`;
+  const shelf=allProgs().filter(x=>HCAT==='all'?!x.own:x.cat===HCAT);h+=`<div class="shelf" style="margin-top:12px">${shelf.map(scard).join('')||'<div class="empty" style="flex:1">No programs in this category yet.</div>'}</div>`;
+  if(ST.coach&&typeof coachCard==='function')h+=coachCard();
+  const hc=typeof habitCard==='function'?habitCard():'';if(hc)h+=hc;
+  const recent=Object.keys(ST.workoutLog).filter(k=>ST.workoutLog[k].completed&&ST.workoutLog[k].type!=='rest').sort().reverse().slice(0,3);
+  if(recent.length)h+=`<div class="sec"><div class="h2">Recent activity</div><button class="link" onclick="go('progress')">History ${ic('chev',14)}</button></div><div class="card" style="padding:4px 16px">${recent.map(histRow).join('')}</div>`;
+  $('t-home').innerHTML=h;const th=$('t-home').querySelector('.th');if(th&&typeof thPhoto==='function')thPhoto(th)}
