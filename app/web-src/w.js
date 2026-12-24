@@ -28,53 +28,53 @@ function fmtDurL(sec){sec=Math.max(0,Math.round(sec||0));const h=Math.floor(sec/
 function logEv(k,t,meta,key){const r=ST.workoutLog[k];if(!r)return null;r.ev=Array.isArray(r.ev)?r.ev:[];if(key&&r.ev.some(e=>e.key===key))return null;const e=Object.assign({id:uid('v'),t,at:nowMs()},meta||{});if(key)e.key=key;r.ev.push(e);if(r.ev.length>3000)r.ev.splice(0,r.ev.length-3000);return e}
 
 /* ===================== PICKERS ===================== */
-let PK=null;const PK_ROW=44;
+let TP=null;const PK_ROW=44;
 function is24h(){try{const o=new Intl.DateTimeFormat([], {hour:'numeric'}).resolvedOptions();return o.hourCycle==='h23'||o.hourCycle==='h24'||o.hour12===false}catch(_){return false}}
 function pkEl(){let el=$('pk');if(!el){el=document.createElement('div');el.id='pk';el.className='pk';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}return el}
 /* clock time: draft only until "Set" is pressed */
-function openTimePicker(o){const v=(o.value&&/^\d\d?:\d\d$/.test(o.value))?o.value:msToHM(nowMs());const [h,m]=v.split(':').map(Number);PK={kind:'time',o,h,m,orig:o.value||''};pkRender()}
-function openDurPicker(o){const s=Math.max(0,Math.round(o.sec||0));PK={kind:'dur',o,sec:s,orig:o.sec};pkRender()}
-function pkHM(){return String(PK.h).padStart(2,'0')+':'+String(PK.m).padStart(2,'0')}
-function pkCols(){if(PK.kind==='time'){const h24=is24h();const hrs=h24?[...Array(24).keys()].map(i=>({v:i,t:String(i).padStart(2,'0')})):[12,1,2,3,4,5,6,7,8,9,10,11].map(i=>({v:i,t:String(i)}));
+function openTimePicker(o){const v=(o.value&&/^\d\d?:\d\d$/.test(o.value))?o.value:msToHM(nowMs());const [h,m]=v.split(':').map(Number);TP={kind:'time',o,h,m,orig:o.value||''};pkRender()}
+function openDurPicker(o){const s=Math.max(0,Math.round(o.sec||0));TP={kind:'dur',o,sec:s,orig:o.sec};pkRender()}
+function pkHM(){return String(TP.h).padStart(2,'0')+':'+String(TP.m).padStart(2,'0')}
+function pkCols(){if(TP.kind==='time'){const h24=is24h();const hrs=h24?[...Array(24).keys()].map(i=>({v:i,t:String(i).padStart(2,'0')})):[12,1,2,3,4,5,6,7,8,9,10,11].map(i=>({v:i,t:String(i)}));
     const cols=[{id:'h',items:hrs,lab:'Hour'},{id:'m',items:[...Array(60).keys()].map(i=>({v:i,t:String(i).padStart(2,'0')})),lab:'Minute'}];if(!h24)cols.push({id:'ap',items:[{v:0,t:'AM'},{v:1,t:'PM'}],lab:'AM or PM'});return cols}
-  const mh=PK.o.maxH==null?5:PK.o.maxH;const cols=[];if(mh>0)cols.push({id:'H',items:[...Array(mh+1).keys()].map(i=>({v:i,t:i+' h'})),lab:'Hours'});cols.push({id:'M',items:[...Array(60).keys()].map(i=>({v:i,t:i+' min'})),lab:'Minutes'});if(PK.o.secs!==false)cols.push({id:'S',items:[...Array(60).keys()].map(i=>({v:i,t:i+' s'})),lab:'Seconds'});return cols}
-function pkVal(id){if(PK.kind==='time'){const h24=is24h();if(id==='h')return h24?PK.h:(PK.h%12===0?12:PK.h%12);if(id==='m')return PK.m;if(id==='ap')return PK.h>=12?1:0}const s=PK.sec;if(id==='H')return Math.floor(s/3600);if(id==='M')return PK.o.maxH===0?Math.min(59,Math.floor(s/60)):Math.floor(s%3600/60);if(id==='S')return s%60}
-function pkSetCol(id,v){if(!PK)return;if(PK.kind==='time'){if(id==='m')PK.m=v;else if(id==='h'){if(is24h())PK.h=v;else{const pm=PK.h>=12;PK.h=(v%12)+(pm?12:0)}}else if(id==='ap'){const h12=PK.h%12;PK.h=h12+(v?12:0)}}
-  else{const H=Math.floor(PK.sec/3600),M=PK.o.maxH===0?Math.floor(PK.sec/60):Math.floor(PK.sec%3600/60),S=PK.sec%60;const n={H,M,S};n[id]=v;PK.sec=(PK.o.maxH===0?0:n.H*3600)+n.M*60+(PK.o.secs===false?0:n.S)}
+  const mh=TP.o.maxH==null?5:TP.o.maxH;const cols=[];if(mh>0)cols.push({id:'H',items:[...Array(mh+1).keys()].map(i=>({v:i,t:i+' h'})),lab:'Hours'});cols.push({id:'M',items:[...Array(60).keys()].map(i=>({v:i,t:i+' min'})),lab:'Minutes'});if(TP.o.secs!==false)cols.push({id:'S',items:[...Array(60).keys()].map(i=>({v:i,t:i+' s'})),lab:'Seconds'});return cols}
+function pkVal(id){if(TP.kind==='time'){const h24=is24h();if(id==='h')return h24?TP.h:(TP.h%12===0?12:TP.h%12);if(id==='m')return TP.m;if(id==='ap')return TP.h>=12?1:0}const s=TP.sec;if(id==='H')return Math.floor(s/3600);if(id==='M')return TP.o.maxH===0?Math.min(59,Math.floor(s/60)):Math.floor(s%3600/60);if(id==='S')return s%60}
+function pkSetCol(id,v){if(!TP)return;if(TP.kind==='time'){if(id==='m')TP.m=v;else if(id==='h'){if(is24h())TP.h=v;else{const pm=TP.h>=12;TP.h=(v%12)+(pm?12:0)}}else if(id==='ap'){const h12=TP.h%12;TP.h=h12+(v?12:0)}}
+  else{const H=Math.floor(TP.sec/3600),M=TP.o.maxH===0?Math.floor(TP.sec/60):Math.floor(TP.sec%3600/60),S=TP.sec%60;const n={H,M,S};n[id]=v;TP.sec=(TP.o.maxH===0?0:n.H*3600)+n.M*60+(TP.o.secs===false?0:n.S)}
   pkReadout()}
-function pkLabel(){if(PK.kind==='time')return clock12(pkHM());return fmtDurL(PK.sec)}
-function pkErr(){const o=PK.o;if(o.validate){const v=PK.kind==='time'?pkHM():PK.sec;return o.validate(v)||''}return''}
-function pkNote(){const o=PK.o;if(o.note){return o.note(PK.kind==='time'?pkHM():PK.sec)||''}return''}
-function pkRender(){const el=pkEl();const o=PK.o;const cols=pkCols();
+function pkLabel(){if(TP.kind==='time')return clock12(pkHM());return fmtDurL(TP.sec)}
+function pkErr(){const o=TP.o;if(o.validate){const v=TP.kind==='time'?pkHM():TP.sec;return o.validate(v)||''}return''}
+function pkNote(){const o=TP.o;if(o.note){return o.note(TP.kind==='time'?pkHM():TP.sec)||''}return''}
+function pkRender(){const el=pkEl();const o=TP.o;const cols=pkCols();
   el.innerHTML=`<div class="pk-scrim" onclick="pkCancel()"></div><div class="pk-sheet glass" tabindex="-1" aria-label="${H(o.title)}">
   <div class="pk-h"><button class="pk-tb" onclick="pkCancel()">Cancel</button><div class="pk-t">${H(o.title)}</div><button class="pk-tb pk-ok" id="pk-ok" onclick="pkOk()">Set</button></div>
-  <div class="pk-ro"><input id="pk-in" class="pk-in" value="${H(pkLabel())}" aria-label="Type a ${PK.kind==='time'?'time, like 9:25 am':'duration, like 25:00 or 45 min'}" inputmode="text" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter'){pkTyped(this.value);this.blur()}" onblur="pkTyped(this.value)"><div class="pk-note" id="pk-note">${H(pkNote())}</div></div>
+  <div class="pk-ro"><input id="pk-in" class="pk-in" value="${H(pkLabel())}" aria-label="Type a ${TP.kind==='time'?'time, like 9:25 am':'duration, like 25:00 or 45 min'}" inputmode="text" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter'){pkTyped(this.value);this.blur()}" onblur="pkTyped(this.value)"><div class="pk-note" id="pk-note">${H(pkNote())}</div></div>
   <div class="pk-wheels" style="grid-template-columns:repeat(${cols.length},1fr)"><div class="pk-hl" aria-hidden="true"></div>${cols.map(c=>`<div class="pk-col" id="pkc-${c.id}" data-col="${c.id}" tabindex="0" role="listbox" aria-label="${c.lab}" onkeydown="pkKey(event,'${c.id}')">${'<div class="pk-pad"></div>'.repeat(2)}${c.items.map((it,i)=>`<div class="pk-it" role="option" data-v="${it.v}" onclick="pkTap('${c.id}',${i})">${it.t}</div>`).join('')}${'<div class="pk-pad"></div>'.repeat(2)}</div>`).join('')}</div>
-  <div class="pk-q">${PK.kind==='time'?`<button onclick="pkBump(-5)">−5</button><button onclick="pkBump(-1)">−1</button><button class="pk-now" onclick="pkNow()">Now</button><button onclick="pkBump(1)">+1</button><button onclick="pkBump(5)">+5</button>`
+  <div class="pk-q">${TP.kind==='time'?`<button onclick="pkBump(-5)">−5</button><button onclick="pkBump(-1)">−1</button><button class="pk-now" onclick="pkNow()">Now</button><button onclick="pkBump(1)">+1</button><button onclick="pkBump(5)">+5</button>`
     :`<button onclick="pkBump(-60)">−1 m</button><button onclick="pkBump(-15)">−15 s</button><button class="pk-now" onclick="pkReset()">Reset</button><button onclick="pkBump(15)">+15 s</button><button onclick="pkBump(60)">+1 m</button>`}</div>
-  ${PK.kind==='dur'&&o.presets?`<div class="pk-pre">${o.presets.map(s=>`<button class="chip" onclick="PK.sec=${s};pkSync(true);pkReadout()">${fmtDurL(s)}</button>`).join('')}</div>`:''}
+  ${TP.kind==='dur'&&o.presets?`<div class="pk-pre">${o.presets.map(s=>`<button class="chip" onclick="TP.sec=${s};pkSync(true);pkReadout()">${fmtDurL(s)}</button>`).join('')}</div>`:''}
   <div class="pk-err" id="pk-err" role="alert"></div></div>`;
   el.classList.add('show');document.body.classList.add('pk-open');
-  requestAnimationFrame(()=>{if(!PK)return;pkSync(false);cols.forEach(c=>{const col=$('pkc-'+c.id);if(!col)return;let tmr=null;col.addEventListener('scroll',()=>{clearTimeout(tmr);tmr=setTimeout(()=>pkFromScroll(c.id),90)},{passive:true});if('onscrollend' in window)col.addEventListener('scrollend',()=>pkFromScroll(c.id))});pkReadout();const sh=el.querySelector('.pk-sheet');sh&&sh.focus({preventScroll:true})})}
+  requestAnimationFrame(()=>{if(!TP)return;pkSync(false);cols.forEach(c=>{const col=$('pkc-'+c.id);if(!col)return;let tmr=null;col.addEventListener('scroll',()=>{clearTimeout(tmr);tmr=setTimeout(()=>pkFromScroll(c.id),90)},{passive:true});if('onscrollend' in window)col.addEventListener('scrollend',()=>pkFromScroll(c.id))});pkReadout();const sh=el.querySelector('.pk-sheet');sh&&sh.focus({preventScroll:true})})}
 /* scrolling only changes the draft; nothing is saved and the sheet stays open */
-function pkFromScroll(id){if(!PK)return;const col=$('pkc-'+id);if(!col)return;const items=col.querySelectorAll('.pk-it');const i=Math.max(0,Math.min(items.length-1,Math.round(col.scrollTop/PK_ROW)));pkSetCol(id,+items[i].dataset.v);items.forEach((it,j)=>it.classList.toggle('sel',j===i))}
-function pkSync(smooth){if(!PK)return;pkCols().forEach(c=>{const col=$('pkc-'+c.id);if(!col)return;const items=[...col.querySelectorAll('.pk-it')];const v=pkVal(c.id);const i=Math.max(0,items.findIndex(it=>+it.dataset.v===v));col.scrollTo({top:i*PK_ROW,behavior:smooth&&!RM()?'smooth':'auto'});items.forEach((it,j)=>{it.classList.toggle('sel',j===i);it.setAttribute('aria-selected',j===i)})})}
-function pkTap(id,i){if(!PK)return;const col=$('pkc-'+id);col.scrollTo({top:i*PK_ROW,behavior:RM()?'auto':'smooth'});const it=col.querySelectorAll('.pk-it')[i];pkSetCol(id,+it.dataset.v)}
+function pkFromScroll(id){if(!TP)return;const col=$('pkc-'+id);if(!col)return;const items=col.querySelectorAll('.pk-it');const i=Math.max(0,Math.min(items.length-1,Math.round(col.scrollTop/PK_ROW)));pkSetCol(id,+items[i].dataset.v);items.forEach((it,j)=>it.classList.toggle('sel',j===i))}
+function pkSync(smooth){if(!TP)return;pkCols().forEach(c=>{const col=$('pkc-'+c.id);if(!col)return;const items=[...col.querySelectorAll('.pk-it')];const v=pkVal(c.id);const i=Math.max(0,items.findIndex(it=>+it.dataset.v===v));col.scrollTo({top:i*PK_ROW,behavior:smooth&&!RM()?'smooth':'auto'});items.forEach((it,j)=>{it.classList.toggle('sel',j===i);it.setAttribute('aria-selected',j===i)})})}
+function pkTap(id,i){if(!TP)return;const col=$('pkc-'+id);col.scrollTo({top:i*PK_ROW,behavior:RM()?'auto':'smooth'});const it=col.querySelectorAll('.pk-it')[i];pkSetCol(id,+it.dataset.v)}
 function pkKey(ev,id){if(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown')return;ev.preventDefault();const col=$('pkc-'+id);const items=col.querySelectorAll('.pk-it');let i=Math.round(col.scrollTop/PK_ROW)+(ev.key==='ArrowDown'?1:-1);i=Math.max(0,Math.min(items.length-1,i));pkTap(id,i)}
-function pkReadout(){if(!PK)return;const inp=$('pk-in');if(inp&&document.activeElement!==inp)inp.value=pkLabel();const n=$('pk-note');if(n)n.textContent=pkNote();const e=pkErr(),eb=$('pk-err'),ok=$('pk-ok');if(eb)eb.textContent=e;if(ok)ok.disabled=!!e}
-function pkBump(d){if(PK.kind==='time'){let t=PK.h*60+PK.m+d;t=((t%1440)+1440)%1440;PK.h=Math.floor(t/60);PK.m=t%60}else{const max=PK.o.maxSec||((PK.o.maxH==null?5:PK.o.maxH)*3600+3599);PK.sec=Math.max(PK.o.minSec||0,Math.min(max,PK.sec+d))}pkSync(true);pkReadout()}
-function pkNow(){const d=new Date();PK.h=d.getHours();PK.m=d.getMinutes();pkSync(true);pkReadout()}
-function pkReset(){PK.sec=Math.max(0,Math.round(PK.orig||0));pkSync(true);pkReadout()}
+function pkReadout(){if(!TP)return;const inp=$('pk-in');if(inp&&document.activeElement!==inp)inp.value=pkLabel();const n=$('pk-note');if(n)n.textContent=pkNote();const e=pkErr(),eb=$('pk-err'),ok=$('pk-ok');if(eb)eb.textContent=e;if(ok)ok.disabled=!!e}
+function pkBump(d){if(TP.kind==='time'){let t=TP.h*60+TP.m+d;t=((t%1440)+1440)%1440;TP.h=Math.floor(t/60);TP.m=t%60}else{const max=TP.o.maxSec||((TP.o.maxH==null?5:TP.o.maxH)*3600+3599);TP.sec=Math.max(TP.o.minSec||0,Math.min(max,TP.sec+d))}pkSync(true);pkReadout()}
+function pkNow(){const d=new Date();TP.h=d.getHours();TP.m=d.getMinutes();pkSync(true);pkReadout()}
+function pkReset(){TP.sec=Math.max(0,Math.round(TP.orig||0));pkSync(true);pkReadout()}
 /* typed entry: "9:25", "9:25 pm", "2125", "25:00", "45 min", "1h 5m", "90s" */
-function pkTyped(txt){if(!PK)return;const s=String(txt||'').trim().toLowerCase();if(!s){pkReadout();return}
-  if(PK.kind==='time'){const m=s.match(/^(\d{1,2})(?::|\.|h)?(\d{2})?\s*(a|am|p|pm)?$/);if(!m){pkReadout();return}let h=+m[1],mi=m[2]?+m[2]:0;const ap=m[3];if(ap){if(h>12){pkReadout();return}h=h%12+(ap[0]==='p'?12:0)}else if(!m[2]&&s.length>=3){pkReadout();return}if(h>23||mi>59){pkReadout();return}PK.h=h;PK.m=mi}
-  else{let sec=null;let m;if((m=s.match(/^(\d+):(\d{1,2}):(\d{1,2})$/)))sec=+m[1]*3600+ +m[2]*60+ +m[3];else if((m=s.match(/^(\d+):(\d{1,2})$/)))sec=+m[1]*60+ +m[2];else{let t=0,any=false;s.replace(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?)\b/g,(_,n,u)=>{any=true;t+=+n*(u[0]==='h'?3600:u[0]==='m'?60:1)});if(any)sec=Math.round(t);else if(/^\d+(\.\d+)?$/.test(s))sec=Math.round(+s*(PK.o.maxH===0&&+s>=15?1:60))}
-    if(sec==null){pkReadout();return}const max=PK.o.maxSec||((PK.o.maxH==null?5:PK.o.maxH)*3600+3599);PK.sec=Math.max(0,Math.min(max,sec))}
+function pkTyped(txt){if(!TP)return;const s=String(txt||'').trim().toLowerCase();if(!s){pkReadout();return}
+  if(TP.kind==='time'){const m=s.match(/^(\d{1,2})(?::|\.|h)?(\d{2})?\s*(a|am|p|pm)?$/);if(!m){pkReadout();return}let h=+m[1],mi=m[2]?+m[2]:0;const ap=m[3];if(ap){if(h>12){pkReadout();return}h=h%12+(ap[0]==='p'?12:0)}else if(!m[2]&&s.length>=3){pkReadout();return}if(h>23||mi>59){pkReadout();return}TP.h=h;TP.m=mi}
+  else{let sec=null;let m;if((m=s.match(/^(\d+):(\d{1,2}):(\d{1,2})$/)))sec=+m[1]*3600+ +m[2]*60+ +m[3];else if((m=s.match(/^(\d+):(\d{1,2})$/)))sec=+m[1]*60+ +m[2];else{let t=0,any=false;s.replace(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?)\b/g,(_,n,u)=>{any=true;t+=+n*(u[0]==='h'?3600:u[0]==='m'?60:1)});if(any)sec=Math.round(t);else if(/^\d+(\.\d+)?$/.test(s))sec=Math.round(+s*(TP.o.maxH===0&&+s>=15?1:60))}
+    if(sec==null){pkReadout();return}const max=TP.o.maxSec||((TP.o.maxH==null?5:TP.o.maxH)*3600+3599);TP.sec=Math.max(0,Math.min(max,sec))}
   pkSync(true);pkReadout()}
-function pkClose(){const el=$('pk');if(el){el.classList.remove('show');el.innerHTML=''}document.body.classList.remove('pk-open');PK=null}
-function pkCancel(){const o=PK&&PK.o;pkClose();o&&o.onCancel&&o.onCancel()}
-function pkOk(){if(!PK)return;const inp=$('pk-in');if(inp&&document.activeElement===inp)pkTyped(inp.value);if(pkErr())return;const v=PK.kind==='time'?pkHM():PK.sec;const o=PK.o;pkClose();o.onOk(v)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PK){e.stopPropagation();pkCancel()}},true);
+function pkClose(){const el=$('pk');if(el){el.classList.remove('show');el.innerHTML=''}document.body.classList.remove('pk-open');TP=null}
+function pkCancel(){const o=TP&&TP.o;pkClose();o&&o.onCancel&&o.onCancel()}
+function pkOk(){if(!TP)return;const inp=$('pk-in');if(inp&&document.activeElement===inp)pkTyped(inp.value);if(pkErr())return;const v=TP.kind==='time'?pkHM():TP.sec;const o=TP.o;pkClose();o.onOk(v)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TP){e.stopPropagation();pkCancel()}},true);
 
 /* ===================== REST: planned + extra rest ===================== */
 /* The rest timer counts down the planned rest, then keeps counting UP (+0:15, +1:15 …) until you act.

@@ -11,11 +11,15 @@ def strip(text,fn,cs):
             while i<len(c) and not c[i].startswith('}') and not re.match(r'^(function |async function |const |let |/\*|setInterval|window\.)',c[i]): i+=1
             if i<len(c) and c[i].startswith('}'): i+=1
             continue
-        if mc and mc.group(1) in cs: i+=1; continue
+        if mc and mc.group(1) in cs:
+            names=re.findall(r'(?:^(?:const|let) |,\s*)([A-Za-z_]\w*)\s*=',L.split(';')[0])
+            lost=[n for n in names if n not in cs]
+            if lost: sys.exit('BUILD ERROR: overriding %s also deletes %s declared on the same line. Rename one of them.'%(mc.group(1),', '.join(lost)))
+            i+=1; continue
         out.append(L); i+=1
     return '\n'.join(out)
 import os
-mods=['app.js']+[m for m in ['x.js','r.js','d.js','t.js','w.js'] if os.path.exists(m)]
+mods=['app.js']+[m for m in ['x.js','r.js','d.js','t.js','w.js','e.js'] if os.path.exists(m)]
 texts=[src(m) for m in mods];res=[]
 for i,t in enumerate(texts):
     fn=set();cs=set()
