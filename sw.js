@@ -1,5 +1,5 @@
 /* Ginou offline cache. Bump VERSION when publishing a new build. */
-const VERSION='ginou-v21-2026-12-24';
+const VERSION='ginou-v22-2026-12-24';
 const PRECACHE=["assets/badges/african-elephant.webp","assets/badges/aircraft-carrier.webp","assets/badges/bowling-ball.webp","assets/badges/compact-car.webp","assets/badges/cumulus-cloud.webp","assets/badges/dairy-cow.webp","assets/badges/eiffel-tower.webp","assets/badges/giant-panda.webp","assets/badges/giant-sequoia.webp","assets/badges/golden-retriever.webp","assets/badges/grand-piano.webp","assets/badges/grizzly-bear.webp","assets/badges/horse.webp","assets/badges/house-cat.webp","assets/badges/humpback-whale.webp","assets/badges/jumbo-jet.webp","assets/badges/lion.webp","assets/badges/loaded-semi-truck.webp","assets/badges/passenger-jet.webp","assets/badges/pickup-truck.webp","assets/badges/rms-titanic.webp","assets/badges/space-shuttle-orbiter.webp","assets/badges/statue-of-liberty.webp","assets/badges/tyrannosaurus-rex.webp","assets/badges/school-bus.webp","assets/badges/hippopotamus.webp","assets/badges/blue-whale.webp","assets/instructional/glute-bridge/0.webp","assets/instructional/glute-bridge/1.webp","assets/instructional/db-romanian-deadlift/0.webp","assets/instructional/db-romanian-deadlift/1.webp","assets/thumbs/ex/glute-bridge/0.webp","assets/thumbs/ex/glute-bridge/1.webp","assets/thumbs/ex/db-romanian-deadlift/0.webp","assets/thumbs/ex/db-romanian-deadlift/1.webp",
 "./",
 "index.html",
@@ -207,7 +207,10 @@ const PRECACHE=["assets/badges/african-elephant.webp","assets/badges/aircraft-ca
 ];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(PRECACHE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&(k.indexOf('forge-')===0||k.indexOf('ginou-')===0)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
+const EXMEDIA='gn-exmedia';/* exercise photos from free-exercise-db: kept across updates once seen */
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+  if(u.hostname==='raw.githubusercontent.com'&&u.pathname.indexOf('/free-exercise-db/')>=0){e.respondWith(caches.open(EXMEDIA).then(c=>c.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res}))));return}
+  if(u.origin!==location.origin)return;
   /* the app page: newest from the network, cached copy when offline */
   if(r.mode==='navigate'||u.pathname.endsWith('/index.html')){e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(VERSION).then(c=>c.put('index.html',cp))}return res}).catch(()=>caches.match('index.html')));return}
   /* images never change name: cache first, store on first view */
