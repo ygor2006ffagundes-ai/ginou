@@ -376,7 +376,8 @@ restCard=function(where){const T=ST.timer;if(!T)return'';if(where==='g'||(where=
    Masks are the left half of each figure; each is mirrored around its figure's centerline (x=330 front, x=927 back).
    Map region → Ginou muscle id (REGIONS):
      Chest→Chest · Shoulders→Shoulders · Biceps→Biceps · Triceps→Triceps · Forearms→Forearms
-     Abs + Obliques→Core · Upper back + Lats + Lower back→Back (one Back total, no invented sub-totals)
+     Abs + Obliques→Core · Traps + Upper back + Lats + Lower back→Back (one Back total here, no invented sub-totals;
+     the separate Traps mask is used by Muscle discovery's back sub-filters)
      Glutes→Glutes · Quads→Quads · Hamstrings→Hamstrings · Calves→Calves · Adductors→Hips   */
 const MM_REG=[
 ['Chest','Chest',330,'M327 235 Q325 216 257 220 Q217 252 215 293 Q240 351 314 325 Q334 319 327 235Z'],
@@ -390,7 +391,8 @@ const MM_REG=[
 ['Quads','Quads',330,'M204 643 Q186 733 216 802 Q239 767 260 811 Q294 796 294 738 L281 652 Q246 640 204 643Z'],
 ['Adductors','Hips',330,'M289 654 L324 661 Q316 702 302 733Z'],
 ['Calves','Calves',330,'M200 858 Q186 880 186 915 Q188 948 200 966 Q210 940 212 905 Q211 878 200 858Z M258 872 Q272 895 272 925 Q270 952 260 968 Q248 945 247 915 Q248 890 258 872Z'],
-['Upper back','Back',927,'M889 173 L818 213 Q866 214 924 349 L924 231Z M852 236 Q829 273 803 293 Q819 337 882 304Z'],
+['Traps','Back',927,'M889 173 L818 213 Q866 214 924 349 L924 231Z'],
+['Upper back','Back',927,'M852 236 Q829 273 803 293 Q819 337 882 304Z'],
 ['Lats','Back',927,'M814 322 Q830 342 884 308 L912 355 L882 422 Q835 398 814 322Z'],
 ['Lower back','Back',927,'M888 425 L920 358 L923 493 L912 493Z'],
 ['Triceps','Triceps',927,'M796 295 Q744 308 733 392 Q740 460 771 411 Q819 347 796 295Z'],
