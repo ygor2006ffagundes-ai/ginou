@@ -24,6 +24,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Ginou does not read your health data. It only saves your own workouts.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Ginou saves the workouts you finish, with their time, estimated calories and distance, to Apple Health.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

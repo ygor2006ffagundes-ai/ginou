@@ -29,6 +29,7 @@
 		B83C256D415E6E35D0D41FE5 /* RestLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = E764E9E27212DF6C6FA8E563 /* RestLiveActivity.swift */; };
 		BBCC283610863B0062D56FE8 /* RestShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6EFE8B89AB8257594C9F63B /* RestShared.swift */; };
 		BF6711B4378BEF38CAE81FAC /* RestIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140468BE682C94C0E4607020 /* RestIntents.swift */; };
+		E85E456E8D14CC06EEA8FCCF /* HealthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17E10E8E17225E3C3F300504 /* HealthPlugin.swift */; };
 		F7A96D2AAB3EFF29377F9787 /* RestShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6EFE8B89AB8257594C9F63B /* RestShared.swift */; };
 /* End PBXBuildFile section */
 
@@ -58,7 +59,9 @@
 
 /* Begin PBXFileReference section */
 		07566EE85983009238073B28 /* RestWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RestWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		13D384E45E5DA63CDBF558C7 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		140468BE682C94C0E4607020 /* RestIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RestIntents.swift; sourceTree = "<group>"; };
+		17E10E8E17225E3C3F300504 /* HealthPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthPlugin.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		36B69C73B8D40B8A0DE700A1 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/ActivityKit.framework; sourceTree = DEVELOPER_DIR; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
@@ -163,6 +166,8 @@
 				88EDA0B248CD07EFCBEE1DC1 /* RestTimerPlugin.swift */,
 				96BF99F654B4DC0C0EB2D56B /* MainViewController.swift */,
 				CA0E0877D857BE8F4F7D6013 /* SceneDelegate.swift */,
+				17E10E8E17225E3C3F300504 /* HealthPlugin.swift */,
+				13D384E45E5DA63CDBF558C7 /* App.entitlements */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -301,6 +306,7 @@
 				F7A96D2AAB3EFF29377F9787 /* RestShared.swift in Sources */,
 				BF6711B4378BEF38CAE81FAC /* RestIntents.swift in Sources */,
 				67EEC715CC2E54AA9CCFFA21 /* SceneDelegate.swift in Sources */,
+				E85E456E8D14CC06EEA8FCCF /* HealthPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -513,6 +519,7 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -535,6 +542,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;

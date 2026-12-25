@@ -4,7 +4,7 @@ import WidgetKit
 import ActivityKit
 import AppIntents
 
-let ginouCoral = Color(red: 232 / 255, green: 87 / 255, blue: 46 / 255)
+let ginouCoral = Color(red: 234 / 255, green: 97 / 255, blue: 19 / 255) // Iron orange #EA6113
 let ginouInk = Color(red: 0.08, green: 0.085, blue: 0.1)
 
 private func clock(_ s: Int) -> String {
