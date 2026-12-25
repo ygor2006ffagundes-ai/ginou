@@ -2,6 +2,7 @@
 #  - RestTimerPlugin + MainViewController in the App target
 #  - RestWidget extension (Live Activity, Dynamic Island, Home Screen widget), embedded in the app
 #  - shared rest engine + Lock Screen button intents in both targets
+#  - HealthPlugin + the HealthKit capability (Apple Health)
 #  - NSSupportsLiveActivities, scene life cycle (iOS 27), iOS 17 minimum, app icon and splash
 require 'xcodeproj'
 require 'fileutils'
@@ -75,7 +76,14 @@ end
 
 # 3. files and target membership
 app_group = proj.main_group.children.find { |g| g.respond_to?(:path) && g.path == 'App' } || group_for(proj, 'App')
-%w[RestTimerPlugin.swift MainViewController.swift SceneDelegate.swift].each { |f| ensure_in_sources(app, ensure_ref(app_group, f)) }
+%w[RestTimerPlugin.swift HealthPlugin.swift MainViewController.swift SceneDelegate.swift].each { |f| ensure_in_sources(app, ensure_ref(app_group, f)) }
+
+# Apple Health: capability + framework
+ensure_ref(app_group, 'App.entitlements')
+app.build_configurations.each { |c| c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements' }
+unless app.frameworks_build_phase.files_references.any? { |r| r.path.to_s.include?('HealthKit') }
+  app.add_system_framework('HealthKit')
+end
 
 shared = group_for(proj, 'Shared')
 %w[RestShared.swift RestIntents.swift].each do |f|
@@ -105,6 +113,8 @@ plist_path = File.join(IOS, 'App/Info.plist')
 plist = Xcodeproj::Plist.read_from_path(plist_path)
 plist['NSSupportsLiveActivities'] = true
 plist['CFBundleDisplayName'] = 'Ginou'
+plist['NSHealthUpdateUsageDescription'] = 'Ginou saves the workouts you finish, with their time, estimated calories and distance, to Apple Health.'
+plist['NSHealthShareUsageDescription'] = 'Ginou does not read your health data. It only saves your own workouts.'
 # scene-based life cycle (required from iOS 27)
 plist['UIApplicationSceneManifest'] = {
   'UIApplicationSupportsMultipleScenes' => false,

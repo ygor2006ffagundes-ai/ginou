@@ -4,6 +4,7 @@ The same Ginou web app, packaged with Capacitor, plus native code for the rest t
 
 - **iPhone:** Live Activity on the Lock Screen and in the Dynamic Island, with −/+, pause/resume and skip (iOS 17+), and an alert when rest ends.
 - **Android:** an ongoing notification that counts down by itself, with −/+ and Skip, an exact alarm when rest ends, and a Live Update (status bar chip / Samsung Now Bar) on Android 16.
+- **Health sync:** finished workouts go to Apple Health (iPhone) or Health Connect (Android 14+), with type, name, time, estimated calories and distance. Write only, off until you turn it on in Profile. Editing or deleting a workout updates its entry.
 
 The website (repo root, GitHub Pages) is not affected by anything in this folder.
 
@@ -50,6 +51,7 @@ One-time setup:
 5. Plug in your iPhone, pick it at the top of Xcode, press **Run** (▶).
 6. On the iPhone: Settings → General → VPN & Device Management → trust your developer certificate. On iOS 16+ also turn on Settings → Privacy & Security → **Developer Mode**.
 7. Make sure Settings → Ginou → **Live Activities** is on.
+8. Apple Health: the project already has the **HealthKit** capability. If Xcode reports a signing error about it, open Signing & Capabilities on the App target and let Xcode repair the profile.
 
 With a free Apple ID the app works for 7 days, then press Run again. With the Apple Developer Program ($99/year) it lasts a year and can go to TestFlight / the App Store.
 
@@ -84,3 +86,10 @@ Mark each one on both phones. The Lock Screen feature is only finished when all 
 - [ ] Finish or discard the workout during rest → the Lock Screen timer disappears.
 - [ ] Notifications denied → Ginou's settings explain it and open the right settings page.
 - [ ] Low Power Mode / battery saver on → countdown still correct.
+
+**Health sync**
+- [ ] Profile → Apple Health / Health Connect → turn on Sync workouts → the phone asks for permission.
+- [ ] Finish a workout → it shows in Apple Health / Health Connect with the right type, time and calories, once.
+- [ ] Change its time or name in Ginou → the same entry changes, no duplicate.
+- [ ] Delete it in Ginou → it is gone from the health app.
+- [ ] Turn sync off → new workouts are not sent; old ones stay.

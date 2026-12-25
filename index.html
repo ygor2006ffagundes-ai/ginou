@@ -2371,6 +2371,12 @@ html[data-theme=dark] .wp-gl.circ{color:#F5B54B}
 .lx-yt-i{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#F59E0B,#EA6113);color:var(--on-coral)}
 /* Undo message: one line where it fits, never squeezed to half the screen */
 #undo-t{width:max-content;max-width:calc(100vw - 32px);line-height:1.35}#undo-t button{flex:none;min-height:44px}#undo-t{box-shadow:inset 0 1px 0 var(--lg-hi),var(--lg-sh)}
+.hc-n{margin:8px 4px 0}
+.fx-ca{margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left}
+.fx-cr{display:flex;align-items:center;gap:12px;padding:10px 0}.fx-cr+.fx-cr{border-top:1px solid var(--line)}.fx-cr:last-child{padding-bottom:0}
+.fx-ci{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--coral-soft);color:var(--coral)}
+.fx-cr b{display:block;font-size:15px}.fx-cr span{font-size:14px;color:var(--muted)}.fx-cr .fx-ci{color:var(--coral)}
+.toast{width:max-content;max-width:calc(100vw - 32px)}
 </style>
 </head>
 <body>
@@ -4089,7 +4095,7 @@ function finishNow(){const k=SESS,r=ST.workoutLog[k];if(!r||r.completed)return;c
   $('finish').innerHTML=`<div class="fx">
    <div class="fx-hero"><div class="fx-badge" aria-hidden="true"><span class="fx-halo"></span><svg viewBox="0 0 72 72" width="72" height="72"><circle cx="36" cy="36" r="36" class="fx-cir"/><path d="M22 37.5l9 9 19-20" class="fx-chk"/></svg></div>
     <h1 class="fx-t">Workout complete</h1><p class="fx-line">Every session moves you forward.</p><p class="fx-s">${H(r.name)} · ${relDay(k)}</p></div>
-   <div class="fx-stats">${tile(0,'clock',m?fmtHM(m):'—','Duration')}${tile(1,'list',st.done,'Sets')}${tile(2,'rep',st.reps,'Reps')}${tile(3,'dumbbell',fmtMass(st.vol),'Volume')}${kcalOn()?(()=>{const E=energyOf(r,k);return `<button class="fx-st fx-kc" style="--i:4" onclick="kcalSheet('${k}')" aria-label="${E&&E.ok?'About '+E.shown+' active calories, an estimate. How it is worked out':'Active calories not available. Why'}"><span class="fx-si">${ic('flame',17)}</span><div class="fx-sv">${E&&E.ok?'≈ '+E.shown+'<small> kcal</small>':'—'}</div><div class="fx-sl">${E&&E.ok?'Active energy (est.)':'Active energy · add weight'}</div></button>`})():''}${tile(5,'trophy',prs.length,'Records')}</div>${(()=>{const prev=rtSessions(r.name).filter(s=>s.k<k).pop();if(!prev)return'';const dv=st.vol-prev.vol,dm=m&&prev.mins?m-prev.mins:null,ds=st.done-prev.sets;const bits=[];if(prev.vol||st.vol)bits.push(`volume ${dv>0?'+':dv<0?'−':'±'}${fmtMass(Math.abs(dv))}`);if(dm!=null&&dm!==0)bits.push(`${Math.abs(dm)} min ${dm<0?'faster':'longer'}`);if(ds)bits.push(`${ds>0?'+':''}${ds} set${Math.abs(ds)===1?'':'s'}`);return bits.length?`<div class="fx-cmp fx-in" style="--i:6"><span>vs last ${H(r.name)} · ${shortDate(prev.k)}</span><b>${bits.join(' · ')}</b></div>`:''})()}
+   <div class="fx-stats">${tile(0,'clock',m?fmtHM(m):'—','Duration')}${cardioTiles(r,tile)||tile(1,'list',st.done,'Sets')+tile(2,'rep',st.reps,'Reps')+tile(3,'dumbbell',fmtMass(st.vol),'Volume')}${kcalOn()?(()=>{const E=energyOf(r,k);return `<button class="fx-st fx-kc" style="--i:4" onclick="kcalSheet('${k}')" aria-label="${E&&E.ok?'About '+E.shown+' active calories, an estimate. How it is worked out':'Active calories not available. Why'}"><span class="fx-si">${ic('flame',17)}</span><div class="fx-sv">${E&&E.ok?'≈ '+E.shown+'<small> kcal</small>':'—'}</div><div class="fx-sl">${E&&E.ok?'Active energy (est.)':'Active energy · add weight'}</div></button>`})():''}${tile(5,'trophy',prs.length,'Records')}</div>${cardioFinHTML(r)}${(()=>{const prev=rtSessions(r.name).filter(s=>s.k<k).pop();if(!prev)return'';const dv=st.vol-prev.vol,dm=m&&prev.mins?m-prev.mins:null,ds=st.done-prev.sets;const bits=[];if(prev.vol||st.vol)bits.push(`volume ${dv>0?'+':dv<0?'−':'±'}${fmtMass(Math.abs(dv))}`);if(dm!=null&&dm!==0)bits.push(`${Math.abs(dm)} min ${dm<0?'faster':'longer'}`);if(ds)bits.push(`${ds>0?'+':''}${ds} set${Math.abs(ds)===1?'':'s'}`);return bits.length?`<div class="fx-cmp fx-in" style="--i:6"><span>vs last ${H(r.name)} · ${shortDate(prev.k)}</span><b>${bits.join(' · ')}</b></div>`:''})()}
    ${prs.length?`<div class="fx-pr fx-in" style="--i:4">${ic('trophy',18)}<div><b>New personal record${prs.length>1?'s':''}</b><span>${prs.map(p=>H(p.n)+' '+H(p.txt)).join(', ')}</span></div></div>`:''}
    ${st.vol>0&&ST.settings.showPower!==false?`<div class="fx-pw fx-in" style="--i:5">${pwBadge(P.ref||POWER[0],52,!P.ref)}<div class="fx-pwb"><div class="fx-cap">Ginou Power · this workout</div><div class="fx-pwt">${P.ref?'≈ '+fmtCount(P.count)+' × '+H(P.ref.n):'On the way to '+H(POWER[0].n)}</div><div class="fx-note">${fmtMass(st.vol)} of total volume, added up across your sets. A fun comparison, not a single lift.</div></div></div>`:''}
    ${nm?`<div class="fx-ms fx-in" style="--i:6">${pwBadge(nm,76)}<div class="fx-msb"><span class="fx-tag">Lifetime milestone unlocked</span><div class="fx-mst">${H(nm.n)}</div><div class="fx-note">You’ve lifted ${fmtMass(life)} in total since you started, more than ${/^[AEIOU]/i.test(nm.n)?'an':'a'} ${H(nm.n.replace(/^RMS /,'the RMS ').toLowerCase().replace('the rms titanic','the RMS Titanic').replace('statue of liberty','Statue of Liberty').replace('eiffel tower','Eiffel Tower'))} weighs (about ${fmtMass(nm.kg)}). This adds up all your logged sets, not one lift.</div><button class="btn btn-s btn-sm fx-share" onclick="shareCard('milestone',${J(nm.n)})">${ic('upload',15)}Share milestone</button></div></div>`:''}
@@ -6558,6 +6564,75 @@ const _gsFrames=exFrames;exFrames=function(name){const g=gsOf(name);return g?g.f
 const _gsHero=exHero;exHero=function(name,info,key,md,ce){const g=gsOf(name);if(!g||ST.photos[key]||ce)return _gsHero(name,info,key,md,ce);
   const btn=`<button class="hero-btn" onclick="choosePhoto(${J(key)})">${ic('image',15)}Add photo</button>`;
   return `<div class="gs-hero">${posBlock(g.f,g.t,btn,info)}</div><div class="mlab"><span class="mlab-t">${g.f.length>1?'Technique images':'Technique image'}</span><span class="small">${g.f.length>1?'Start and end position, with the main muscles highlighted.':'The main muscles are highlighted.'}</span></div>`};
+
+/* h.js: Apple Health / Health Connect sync (installed apps only) and cardio on the finish screen.
+   One way: Ginou writes finished workouts. It never reads other health data. */
+var HC=(()=>{try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return C.registerPlugin?C.registerPlugin('Health'):(C.Plugins&&C.Plugins.Health)||null}catch(e){}return null})();
+let HCS=null,HC_BUSY=false,HC_T=0;
+const hcName=()=>HCS&&HCS.platform==='ios'?'Apple Health':'Health Connect';
+function hcOn(){return !!(HC&&ST.health&&ST.health.on)}
+
+/* cardio parts that were really done in a workout */
+function cardioDone(r){const out=[];((r&&r.sections)||[]).forEach(s=>(s.exs||[]).forEach(e=>{if(!isCardio(e))return;const sec=(e.sets||[]).filter(x=>x.done&&x.sec>0).reduce((a,x)=>a+x.sec,0);let km=null;try{km=e.cx&&e.cx.dist!=null?e.cx.dist:(e.sets||[]).filter(x=>x.done).reduce((a,x)=>{const d=cSegDist(x,e);return d!=null?(a||0)+d:a},null)}catch(_){}
+  if(sec>0||km>0)out.push({n:e.n,key:cProfKeyC(e.n)||'generic',sec,km:km>0?km:null})}));return out}
+function liftDone(r){return ((r&&r.sections)||[]).some(s=>(s.exs||[]).some(e=>!isCardio(e)&&(e.sets||[]).some(x=>x.done)))}
+
+/* what kind of workout the health app should show */
+function hcKind(r){const c=cardioDone(r);if(c.length&&!liftDone(r)){const ks=[...new Set(c.map(x=>{if(x.key==='treadmill'||x.key==='run'){const kmh=x.km&&x.sec?x.km/(x.sec/3600):null;return /\bhik|ruck/i.test(x.n)?'hiking':/walk/i.test(x.n)||(kmh!=null&&kmh<6.5)?'walking':'running'}return({bike:'cycling',rower:'rowing',swim:'swimming',stair:'stairs',elliptical:'elliptical'})[x.key]||'cardio'}))];return ks.length===1?ks[0]:'cardio'}
+  if(!liftDone(r))return({cardio:'cardio',mobility:'mobility',core:'core'})[r.type]||'strength';
+  const es=[];r.sections.forEach(s=>(s.exs||[]).forEach(e=>{if(!isCardio(e)&&(e.sets||[]).some(x=>x.done))es.push(e)}));
+  if(es.every(e=>e.mode==='mobility'))return'mobility';if(!c.length&&es.every(e=>cProfKeyC(e.n)==='rope'))return'rope';if(es.every(e=>e.mode==='interval'))return'hiit';if(r.type==='core')return'core';return'strength'}
+/* the record as the health app gets it; null when there is no honest start and end */
+function hcPayload(k){const r=ST.workoutLog[k];if(!r||!r.completed||r.type==='rest')return null;const s=startMs(r,k),m=recMins(r,k);if(!s||!(m>=1)||m>24*60)return null;const now=Date.now();let e=r.endedAt&&!r.timeOut?Date.parse(r.endedAt):s+m*60000;if(!(e>s))e=s+m*60000;if(e>now)e=now;if(s>=e)return null;
+  const E=energyOf(r,k),kind=hcKind(r),o={id:'ginou-'+k,kind,title:String(r.name||'Workout').slice(0,80),start:Math.round(s),end:Math.round(e)};if(E&&E.ok&&E.active>0)o.kcal=Math.round(E.active);
+  if(['running','walking','hiking','cycling','swimming','rowing'].includes(kind)){const km=cardioDone(r).reduce((a,x)=>a+(x.km||0),0);if(km>0)o.meters=Math.round(km*1000)}return o}
+const hcSig=o=>JSON.stringify([o.kind,o.title,o.start,o.end,o.kcal||0,o.meters||0]);
+function hcPending(from){const S=(ST.health&&ST.health.sent)||{};return Object.keys(ST.workoutLog).sort().filter(k=>k>=from&&(()=>{const o=hcPayload(k);return o&&(!S[k]||S[k].sig!==hcSig(o))})())}
+
+async function hcStatus(){if(!HC)return null;try{HCS=await HC.status()}catch(e){HCS=null}return HCS}
+async function hcSync(){if(!hcOn()||HC_BUSY)return 0;HC_BUSY=true;let n=0;const H0=ST.health;try{await hcStatus();if(!HCS||HCS.permission!=='granted'){HC_BUSY=false;hcCard();return 0}
+  H0.sent=H0.sent||{};H0.err=null;
+  for(const k of Object.keys(H0.sent)){if(hcPayload(k))continue;const r=ST.workoutLog[k];if(r&&r.completed&&r.type!=='rest')continue;await HC.deleteWorkout({id:'ginou-'+k});delete H0.sent[k];n++}
+  for(const k of hcPending(H0.from||todayS())){const o=hcPayload(k);if(!o)continue;const rev=((H0.sent[k]&&H0.sent[k].rev)||H0.revs&&H0.revs[k]||0)+1;await HC.saveWorkout(Object.assign({rev},o));H0.sent[k]={sig:hcSig(o),rev};(H0.revs=H0.revs||{})[k]=rev;n++}
+  if(n)H0.at=Date.now()}catch(e){H0.err=String(e&&e.message||e).slice(0,140)}
+  HC_BUSY=false;save();hcCard();return n}
+/* any change to a finished workout reaches the health app a few seconds later */
+function hcSoon(ms){if(!hcOn())return;clearTimeout(HC_T);HC_T=setTimeout(hcSync,ms||4000)}
+if(HC){const _hcSave=save;save=function(){const r=_hcSave.apply(this,arguments);if(!HC_BUSY)hcSoon();return r};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)hcStatus().then(()=>{hcCard();hcSoon(800)})});
+  setTimeout(()=>hcStatus().then(()=>{hcCard();hcSoon(1500)}),1200)}
+
+async function hcToggle(on){ST.health=ST.health||{sent:{}};if(!on){ST.health.on=false;save();hcCard();toast(`${hcName()} sync is off. Workouts already there stay.`);return}
+  await hcStatus();if(!HCS||!HCS.available){hcCard();return}
+  if(HCS.permission!=='granted'){try{HCS=await HC.requestPermission()}catch(e){HCS=null}}
+  if(!HCS||HCS.permission!=='granted'){ST.health.on=false;save();hcCard();openSheet(`<div class="sh-t">Ginou needs permission</div><div class="sh-s">To save workouts, allow Ginou to write Exercise${HCS&&HCS.platform==='ios'?' (Workouts)':''} and Active calories in ${hcName()}.</div><button class="btn btn-p btn-w" style="margin-top:16px" onclick="closeSheet();HC.openSettings({})">Open ${hcName()}</button><button class="btn btn-s btn-w" style="margin-top:10px" onclick="closeSheet()">Not now</button>`);return}
+  ST.health.on=true;if(!ST.health.from)ST.health.from=todayS();save();hcCard();const past=hcPending('0000').filter(k=>k<ST.health.from).length;const n=await hcSync();toast(`${hcName()} sync is on`+(n?`. ${n} workout${n===1?'':'s'} added`:''));
+  if(past)openSheet(`<div class="sh-t">Add your past workouts too?</div><div class="sh-s">${past} finished workout${past===1?' has':'s have'} a start and end time and can go to ${hcName()}. New ones are added on their own.</div><button class="btn btn-p btn-w" style="margin-top:16px" onclick="closeSheet();hcPast()">Add ${past} past workout${past===1?'':'s'}</button><button class="btn btn-s btn-w" style="margin-top:10px" onclick="closeSheet()">Only new ones</button>`)}
+async function hcPast(){ST.health.from='0000';save();const n=await hcSync();toast(ST.health.err?'Some workouts could not be added':`${n} past workout${n===1?'':'s'} added`)}
+function hcCardHTML(){const s=HCS,on=hcOn(),nm=hcName(),h=ST.health||{};if(!s)return'';
+  let sub;if(!s.available)sub=s.reason==='version'?'Needs Android 14 or newer.':`${nm} isn’t available on this device.`;
+  else if(on&&s.permission!=='granted')sub=`${nm} access was turned off. Turn sync off and on again to allow it.`;
+  else if(on){const n=Object.keys(h.sent||{}).length;sub=h.err?`Last sync didn’t finish. Ginou will try again.`:n?`${n} workout${n===1?'':'s'} in ${nm}${h.at?' · '+new Date(h.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}`:'Your next finished workout goes there on its own.'}
+  else sub=s.platform==='ios'?'Send finished workouts, time and estimated calories to Apple Health.':'Send finished workouts, time and estimated calories to Health Connect, where apps like Samsung Health can read them.';
+  const past=on&&s.permission==='granted'&&(h.from||'')>'0000'?hcPending('0000').filter(k=>k<h.from).length:0;
+  return `<div class="sgroup">${nm}</div><div class="set"><div class="set-r">${ic('heart',20)}<span class="set-l">Sync workouts<div class="small" style="font-weight:500">${H(sub)}</div></span>${s.available?tg(on,'hcToggle(v)','Sync workouts with '+nm):''}</div>
+   ${past?`<button class="set-r" onclick="hcPast()">${ic('plus',20)}<span class="set-l">Add ${past} past workout${past===1?'':'s'}</span>${ic('chev',16)}</button>`:''}
+   ${on?`<button class="set-r" onclick="HC.openSettings({})">${ic('globe',20)}<span class="set-l">Open ${nm}</span>${ic('chev',16)}</button>`:''}</div>
+   <div class="small hc-n">${on&&kcalOn()&&!bodyKg()?'Add your body weight above to include calories. ':''}Ginou only writes your workouts. Calories are estimates.</div>`}
+function hcCard(){const b=document.getElementById('hc-box');if(b)b.innerHTML=hcCardHTML()}
+if(HC){const _hcProf=rProfile;rProfile=function(){_hcProf();const el=$('t-profile');if(!el||document.getElementById('hc-box'))return;const b=document.createElement('div');b.id='hc-box';b.innerHTML=hcCardHTML();const kc=el.querySelector('.kc-pf');const host=kc&&kc.parentElement!==el?kc.parentElement:kc;if(host)host.after(b);else el.appendChild(b);if(!HCS)hcStatus().then(hcCard)}}
+
+/* ---- finish screen: what you did on cardio ---- */
+function cardioFinHTML(r){const c=cardioDone(r);if(!c.length)return'';const row=x=>{const kmh=x.km&&x.sec?x.km/(x.sec/3600):null;const v=[x.sec?fmtDur2(x.sec):'',x.km?distStr(x.km):'',kmh?(x.key==='bike'||x.key==='elliptical'?spdDisp(kmh)+' '+spdU():x.key==='swim'?pace100(x):x.key==='rower'?pace500({sets:[{done:true,sec:x.sec,dist:x.km}],mode:'cycle'}):paceTxt(kmh)):''].filter(Boolean);
+    return `<div class="fx-cr"><span class="fx-ci">${ic('heart',17)}</span><div><b>${H(x.n)}</b><span>${v.map(H).join(' · ')}</span></div></div>`};
+  return `<div class="fx-ca fx-in" style="--i:4"><div class="fx-cap">Cardio</div>${c.map(row).join('')}</div>`}
+function fmtDur2(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h} h ${m} min`:m?(x?`${m} min ${x} s`:`${m} min`):`${x} s`}
+function pace100(x){const p=x.sec/(x.km*10);const m=Math.floor(p/60),s=Math.round(p%60);return `${m}:${String(s).padStart(2,'0')}/100m`}
+/* cardio-only sessions swap the empty Reps and Volume tiles for distance and pace */
+function cardioTiles(r,tile){const c=cardioDone(r);if(!c.length||liftDone(r))return null;const km=c.reduce((a,x)=>a+(x.km||0),0),sec=c.reduce((a,x)=>a+x.sec,0);const one=[...new Set(c.map(x=>x.key))].length===1?c[0].key:null;
+  const t=[tile(1,'clock',fmtHM(Math.max(1,Math.round(sec/60))),'Cardio time')];if(km>0)t.push(tile(2,'target',H(distStr(km)),'Distance'));
+  if(km>0&&sec>0&&one&&one!=='elliptical'){const kmh=km/(sec/3600);t.push(one==='bike'?tile(3,'bolt',H(spdDisp(kmh)+' '+spdU()),'Average speed'):tile(3,'bolt',H(one==='swim'?pace100({sec,km}):one==='rower'?pace500({sets:[{done:true,sec,dist:km}],mode:'cycle'}):paceTxt(kmh)),'Average pace'))}
+  return t.join('')}
 
 /* ================= BOOT ================= */
 load();try{trackMigrate()}catch(_){};ST.exVideos=ST.exVideos||{};ST.settings=Object.assign({},SET_DEF,ST.settings);applyTheme();

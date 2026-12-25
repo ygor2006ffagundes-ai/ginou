@@ -122,6 +122,27 @@ sh(`adb shell am start -n ${PKG}/.MainActivity`); await sleep(2500);
 r = await p.evaluate(() => ({ st: restState(), card: !!document.querySelector('.rc.ready, #rmini.show .rm-b.ready') }));
 T('back in the app, the rest card shows Ready', r.st === 'ready', r);
 
+// Health Connect: save, edit and delete a workout in the phone's real health store
+r = await p.evaluate(async () => await HC.status());
+T('Health Connect is available and off until you allow it', r && r.available === true && r.permission !== 'granted', r);
+for (const x of ['WRITE_EXERCISE', 'WRITE_ACTIVE_CALORIES_BURNED', 'WRITE_DISTANCE']) sh(`adb shell pm grant ${PKG} android.permission.health.${x}`);
+r = await p.evaluate(async () => await HC.status());
+T('Health Connect permission is seen', r.permission === 'granted' && r.calories && r.distance, r);
+r = await p.evaluate(async () => {
+  const k = addD(todayS(), -1), e = newEx('Outdoor run', '20 min'), s = new Date(k + 'T08:00:00').getTime();
+  e.sets = [Object.assign(blankSet(e), { sec: 1800, done: true, man: 1, at: new Date(s + 1800000).toISOString() })]; e.cx = { dist: 5 }; e.cdone = true;
+  ST.profile.wkg = 80; ST.workoutLog = { [k]: { name: 'Test run', type: 'cardio', started: true, completed: true, startedAt: new Date(s).toISOString(), endedAt: new Date(s + 1800000).toISOString(), sections: [{ label: 'Main', exs: [e] }] } }; energyStore(k);
+  ST.health = { on: true, from: '0000', sent: {} }; save(); clearTimeout(HC_T); const n = await hcSync(); const c = await HC.check({ id: 'ginou-' + k });
+  return { k, s, n, err: ST.health.err, c };
+});
+T('finished workout is saved to Health Connect', r.n === 1 && !r.err && r.c.found === 1 && r.c.title === 'Test run' && r.c.start === r.s && r.c.end === r.s + 1800000, r);
+r = await p.evaluate(async k => { ST.workoutLog[k].name = 'Evening run'; save(); clearTimeout(HC_T); await hcSync(); return { err: ST.health.err, c: await HC.check({ id: 'ginou-' + k }) }; }, r.k);
+T('editing it updates the same entry', !r.err && r.c.found === 1 && r.c.title === 'Evening run' && r.c.rev === 2, r);
+r = await p.evaluate(async () => { const k = Object.keys(ST.workoutLog)[0]; ST.workoutLog = {}; save(); clearTimeout(HC_T); await hcSync(); return { err: ST.health.err, c: await HC.check({ id: 'ginou-' + k }) }; });
+T('deleting it removes the entry', !r.err && r.c.found === 0, r);
+r = sh(`adb shell cmd package query-activities -a android.intent.action.VIEW_PERMISSION_USAGE -c android.intent.category.HEALTH_PERMISSIONS`);
+T('the health privacy screen is registered', r.includes(PKG), r.slice(0, 200));
+
 console.log(`\n${pass} pass, ${fail} fail`);
 await b.close().catch(() => {});
 process.exit(fail ? 1 : 0);

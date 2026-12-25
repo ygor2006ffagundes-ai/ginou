@@ -14,9 +14,21 @@ cpSync(join(app, 'native-src/android/res'), join(main, 'res'), { recursive: true
 // manifest: permissions + receiver
 const mp = join(main, 'AndroidManifest.xml');
 let m = readFileSync(mp, 'utf8');
-const perms = ['android.permission.POST_NOTIFICATIONS', 'android.permission.SCHEDULE_EXACT_ALARM', 'android.permission.VIBRATE', 'android.permission.POST_PROMOTED_NOTIFICATIONS'];
+const perms = ['android.permission.POST_NOTIFICATIONS', 'android.permission.SCHEDULE_EXACT_ALARM', 'android.permission.VIBRATE', 'android.permission.POST_PROMOTED_NOTIFICATIONS',
+  'android.permission.health.WRITE_EXERCISE', 'android.permission.health.WRITE_ACTIVE_CALORIES_BURNED', 'android.permission.health.WRITE_DISTANCE'];
 for (const p of perms) if (!m.includes(p)) m = m.replace(/<\/manifest>\s*$/, `    <uses-permission android:name="${p}" />\n</manifest>\n`);
 if (!m.includes('.RestReceiver')) m = m.replace('</application>', '        <receiver android:name=".RestReceiver" android:exported="false" />\n    </application>');
+// Health Connect only grants access to apps with a screen that explains how the data is used
+if (!m.includes('.HealthPrivacyActivity')) m = m.replace('</application>', `        <activity android:name=".HealthPrivacyActivity" android:exported="true" android:label="Ginou and Health Connect" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter>
+            </activity>
+            <activity-alias android:name="ViewHealthPermissionUsage" android:exported="true" android:targetActivity=".HealthPrivacyActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+                <intent-filter>
+                    <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                    <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+                </intent-filter>
+            </activity-alias>
+    </application>`);
 writeFileSync(mp, m);
 
 // the same signing key for every test build, so updates install over the old app and keep your data

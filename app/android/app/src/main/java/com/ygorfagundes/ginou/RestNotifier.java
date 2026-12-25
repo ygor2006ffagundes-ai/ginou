@@ -24,7 +24,7 @@ public final class RestNotifier {
     static final String CH_DONE = "rest_done";
     static final String CH_DONE_QUIET = "rest_done_quiet";
     static final String CH_DONE_SILENT = "rest_done_silent";
-    static final int CORAL = 0xFFE8572E;
+    static final int CORAL = 0xFFEA6113;
 
     private RestNotifier() {}
 

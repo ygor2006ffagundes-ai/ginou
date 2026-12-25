@@ -19,7 +19,7 @@ def strip(text,fn,cs):
         out.append(L); i+=1
     return '\n'.join(out)
 import os
-mods=['app.js']+[m for m in ['x.js','r.js','d.js','t.js','w.js','e.js','xdb.js','l.js','p3data.js','p3ui.js','gs.js'] if os.path.exists(m)]
+mods=['app.js']+[m for m in ['x.js','r.js','d.js','t.js','w.js','e.js','xdb.js','l.js','p3data.js','p3ui.js','gs.js','h.js'] if os.path.exists(m)]
 texts=[src(m) for m in mods];res=[]
 for i,t in enumerate(texts):
     fn=set();cs=set()
