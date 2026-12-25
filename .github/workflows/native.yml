@@ -11,7 +11,8 @@ concurrency:
 jobs:
   prepare:
     name: Generate native projects
-    runs-on: macos-latest
+    # xcodeproj works on Linux too, so only the real iPhone build needs a Mac
+    runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
     steps:
       - uses: actions/checkout@v4

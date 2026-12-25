@@ -78,12 +78,9 @@ end
 app_group = proj.main_group.children.find { |g| g.respond_to?(:path) && g.path == 'App' } || group_for(proj, 'App')
 %w[RestTimerPlugin.swift HealthPlugin.swift MainViewController.swift SceneDelegate.swift].each { |f| ensure_in_sources(app, ensure_ref(app_group, f)) }
 
-# Apple Health: capability + framework
+# Apple Health capability (Swift links the framework on its own)
 ensure_ref(app_group, 'App.entitlements')
 app.build_configurations.each { |c| c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements' }
-unless app.frameworks_build_phase.files_references.any? { |r| r.path.to_s.include?('HealthKit') }
-  app.add_system_framework('HealthKit')
-end
 
 shared = group_for(proj, 'Shared')
 %w[RestShared.swift RestIntents.swift].each do |f|
