@@ -73,9 +73,24 @@ function paceTxt(kmh){if(!(kmh>0))return'';const per=dunit()==='mi'?60/(kmh*KM_M
 function pace500(e){const d=cDist(e),t=cTotalSec(e);if(!(d>0&&t>0))return'';const p=t/(d*2);const m=Math.floor(p/60),s=Math.round(p%60);return `${m}:${String(s).padStart(2,'0')}/500m`}
 function gcx(k,si,ei){const e=gx(k,si,ei);if(!e.cx)e.cx={};return e}
 function cStart(k,si,ei){const r=ST.workoutLog[k],e=gx(k,si,ei);r.started=true;if(!r.startedAt&&!r.timeIn)r.startedAt=new Date().toISOString();
-  if(!e.live)e.live={on:false,t0:null,acc:0,set:lastSettings(e,k)};if(!e.live.on){e.live.on=true;e.live.t0=Date.now()}e.cdone=false;save();upd()}
-function cPause(k,si,ei){const e=gx(k,si,ei),L=e.live;if(!L||!L.on)return;L.acc=liveSec(e);L.on=false;L.t0=null;save();upd()}
-function cCloseSeg(e){const L=e.live;if(!L)return;const sec=Math.round(liveSec(e));if(sec>=1){const s=Object.assign(blankSet(e),{sec,done:true,at:new Date().toISOString(),seg:1});['spd','inc','lvl','rpm','spm','watt'].forEach(f=>{if(L.set&&L.set[f]!=null)s[f]=L.set[f]});e.sets.push(s)}L.acc=0;if(L.on)L.t0=Date.now()}
+  if(!e.live)e.live={on:false,t0:null,acc:0,set:lastSettings(e,k)};const L=e.live;if(!L.on){const now=Date.now();cResumeMark(L,now);L.on=true;L.t0=now}e.cdone=false;save();upd()}
+/* real timing of live segments: L.st = segment start (ms), L.pz = [{a,b}] pauses inside it, L.pa = open pause start.
+   Old live objects without L.st get an estimated start (L.stEst) so their time stays honest. */
+function cResumeMark(L,now){if(L.pa){(L.pz=L.pz||[]).push({a:L.pa,b:now});L.pa=null}if(!L.st){L.st=now-Math.round((L.acc||0)*1000);if(L.acc>0)L.stEst=1}}
+function cPause(k,si,ei){const e=gx(k,si,ei),L=e.live;if(!L||!L.on)return;L.acc=liveSec(e);L.on=false;L.t0=null;L.pa=Date.now();save();upd()}
+function cCloseSeg(e){const L=e.live;if(!L)return;const now=Date.now();const end=(!L.on&&L.pa)?L.pa:now;const sec=Math.round(liveSec(e));
+  if(sec>=1){const s=Object.assign(blankSet(e),{sec,done:true,at:new Date(end).toISOString(),seg:1});['spd','inc','lvl','rpm','spm','watt'].forEach(f=>{if(L.set&&L.set[f]!=null)s[f]=L.set[f]});
+    if(L.st&&L.st<end){s.st=L.st;const pz=(L.pz||[]).filter(p=>p.a>=L.st&&p.b<=end&&p.b>p.a);if(pz.length)s.pz=pz;if(L.stEst)s.stEst=1}e.sets.push(s)}
+  L.acc=0;L.pz=[];delete L.stEst;if(L.on){L.t0=now;L.st=now;L.pa=null}else{L.st=null;L.pa=null}}
+/* when each cardio segment really happened: [{a,b,src,ti,sec}] in ms. src 'recorded' (live start/pauses known),
+   'estimated' (older data: [end − seconds, end]), 'untimed' (typed in manually: a/b null, sec only).
+   The running segment (ti −1) is included unless closed is true. */
+function cardioIntervals(e,closed){const out=[];const P=v=>typeof v==='number'?v:(v?Date.parse(v):NaN);const NOW=typeof nowMs==='function'?nowMs():Date.now();
+  const split=(a,b,pz,ti)=>{(pz||[]).slice().sort((x,y)=>x.a-y.a).forEach(p=>{if(p.a>a)out.push({a,b:Math.min(p.a,b),src:'recorded',ti,sec:(Math.min(p.a,b)-a)/1000});a=Math.max(a,p.b)});if(b>a)out.push({a,b,src:'recorded',ti,sec:(b-a)/1000})};
+  (e.sets||[]).forEach((s,ti)=>{if(!s.done||!(s.sec>0))return;const at=P(s.at);if(s.man||!isFinite(at)){out.push({a:null,b:null,src:'untimed',ti,sec:s.sec});return}
+    if(s.st&&!s.stEst&&s.st<at)split(s.st,at,s.pz,ti);else out.push({a:at-s.sec*1000,b:at,src:'estimated',ti,sec:s.sec})});
+  const L=e.live;if(L&&L.on&&!closed){const ls=liveSec(e);if(L.st&&!L.stEst)split(L.st,NOW,L.pz,-1);else if(ls>0)out.push({a:NOW-ls*1000,b:NOW,src:'estimated',ti:-1,sec:ls})}
+  return out}
 function cAdj(k,si,ei,f,dir){const e=gx(k,si,ei);if(!e.live)e.live={on:false,t0:null,acc:0,set:lastSettings(e,k)};const L=e.live;L.set=L.set||{};
   const cur=sfGet(L.set,f);let v=(cur==null?(f==='spd'?(dunit()==='mi'?3:5):f==='lvl'?5:f==='rpm'?80:f==='spm'?24:f==='watt'?100:0):cur)+dir*SFSTEP[f];v=Math.max(0,Math.min(SFMAX[f],Math.round(v*10)/10));cSet(e,f,v);save();cRefresh(k,si,ei)}
 function cType(k,si,ei,f,val){const e=gx(k,si,ei);if(!e.live)e.live={on:false,t0:null,acc:0,set:lastSettings(e,k)};const n=num(val);cSet(e,f,n==null?null:Math.max(0,Math.min(SFMAX[f],n)));save();cRefresh(k,si,ei)}
@@ -202,10 +217,10 @@ function cRefresh(k,si,ei){upd()}
 /* ---- keep the new fields when data is loaded ---- */
 function migrateEx(e){if(!e||typeof e!=='object')e={n:String(e||'Exercise')};const x={id:e.id||uid('e'),n:String(e.n||e.name||'Exercise'),s:String(e.s||'')};if(e.note)x.note=String(e.note);x.mode=MODES[e.mode]?e.mode:defMode(x.n,x.s);if(e.rest)x.rest=int(e.rest)||null;if(e.group)x.group=String(e.group).slice(0,2);if(e.uni)x.uni=true;
   x.sets=Array.isArray(e.sets)?e.sets.filter(z=>z&&typeof z==='object').map(z=>{const o={id:z.id||uid('t'),t:['warm','work','drop','fail'].indexOf(z.t)>=0?z.t:'work',w:num(z.w),r:int(z.r),sec:int(z.sec),dist:num(z.dist),rpe:num(z.rpe),rir:int(z.rir),done:!!z.done,at:z.at||null,note:z.note?String(z.note):'',tr:z.tr?String(z.tr):'',tsec:int(z.tsec),tdist:num(z.tdist)};
-    ['spd','inc','lvl','rpm','spm','watt'].forEach(f=>{if(z[f]!=null&&isFinite(+z[f]))o[f]=+z[f]});if(z.seg)o.seg=1;if(z.man)o.man=1;if(z.st!=null&&isFinite(+z.st)&&+z.st>0)o.st=+z.st;if(z.rest&&typeof z.rest==='object'&&isFinite(+z.rest.start)){const R=z.rest;o.rest={start:+R.start,end:+R.end||+R.start,plan:int(R.plan),parts:Array.isArray(R.parts)?R.parts.filter(p=>p&&TCAT[p.cat]&&isFinite(+p.a)&&isFinite(+p.b)&&+p.b>=+p.a).map(p=>({cat:p.cat,a:+p.a,b:+p.b})):[],sched:num(R.sched),ext:num(R.ext),wait:num(R.wait),paused:num(R.paused),unk:num(R.unk),how:String(R.how||'')};if(R.corrected)o.rest.corrected=R.corrected;if(R.orig)o.rest.orig=R.orig}return o}):[];
+    ['spd','inc','lvl','rpm','spm','watt'].forEach(f=>{if(z[f]!=null&&isFinite(+z[f]))o[f]=+z[f]});if(z.seg)o.seg=1;if(z.man)o.man=1;if(z.st!=null&&isFinite(+z.st)&&+z.st>0)o.st=+z.st;if(Array.isArray(z.pz)){const pz=z.pz.filter(p=>p&&isFinite(+p.a)&&isFinite(+p.b)&&+p.b>+p.a).map(p=>({a:+p.a,b:+p.b}));if(pz.length)o.pz=pz}if(z.stEst)o.stEst=1;if(z.rest&&typeof z.rest==='object'&&isFinite(+z.rest.start)){const R=z.rest;o.rest={start:+R.start,end:+R.end||+R.start,plan:int(R.plan),parts:Array.isArray(R.parts)?R.parts.filter(p=>p&&TCAT[p.cat]&&isFinite(+p.a)&&isFinite(+p.b)&&+p.b>=+p.a).map(p=>({cat:p.cat,a:+p.a,b:+p.b})):[],sched:num(R.sched),ext:num(R.ext),wait:num(R.wait),paused:num(R.paused),unk:num(R.unk),how:String(R.how||'')};if(R.corrected)o.rest.corrected=R.corrected;if(R.orig)o.rest.orig=R.orig}return o}):[];
   if(e.legacy&&typeof e.legacy==='object')x.legacy={w:num(e.legacy.w),r:e.legacy.r==null?'':String(e.legacy.r),done:!!e.legacy.done};
   else if((e.w!=null&&e.w!=='')||(e.r!=null&&e.r!=='')||e.done)x.legacy={w:num(e.w),r:e.r==null?'':String(e.r),done:!!e.done};
-  if(e.cdone)x.cdone=true;if(e.live&&typeof e.live==='object')x.live={on:!!e.live.on,t0:num(e.live.t0),acc:num(e.live.acc)||0,set:Object.assign({},e.live.set||{})};
+  if(e.cdone)x.cdone=true;if(e.live&&typeof e.live==='object'){const v=e.live;x.live={on:!!v.on,t0:num(v.t0),acc:num(v.acc)||0,set:Object.assign({},v.set||{})};if(num(v.st))x.live.st=num(v.st);if(num(v.pa))x.live.pa=num(v.pa);if(v.stEst)x.live.stEst=1;if(Array.isArray(v.pz))x.live.pz=v.pz.filter(p=>p&&isFinite(+p.a)&&isFinite(+p.b)&&+p.b>+p.a).map(p=>({a:+p.a,b:+p.b}))}
   if(e.cx&&typeof e.cx==='object')x.cx=Object.assign({},e.cx);if(e.orig&&typeof e.orig==='object')x.orig=JSON.parse(JSON.stringify(e.orig));if(e.mig)x.mig=e.mig;
   return x}
 
@@ -275,3 +290,15 @@ function gymCard(r,k){const g=gymTimes(r,k);const note=g.live?'Running since you
   <div class="small gt-n" id="sess-dur">${note}</div></div>`}
 const _setTime=setTime;setTime=function(f,v){const r=ST.workoutLog[SESS];if(r&&f==='timeOut'&&v&&!r.timeIn&&r.startedAt)r.timeIn=hmOf(r.startedAt);_setTime(f,v);const c=document.querySelector('.gt');if(c&&r){const x=document.createElement('div');x.innerHTML=gymCard(r,SESS);c.replaceWith(x.firstElementChild)}};
 setInterval(()=>{const el=document.getElementById('gt-dur');if(!el||!SESS||!ST.workoutLog[SESS])return;const g=gymTimes(ST.workoutLog[SESS],SESS);if(g.live)el.textContent=gymDurTxt(g.sec,true)},1000);
+
+/* ---- cardio personal records for the exercise detail page ----
+   cardioBest(name,{exclude:k}) → null or {sessions, dist:{km,k,date}, dur:{sec,k,date}, pace:{secPerKm,kmh,k,date,km}}
+   Only finished time is counted (the running segment is not). Pace needs at least 0.4 km so a short entry can't win. */
+function cardioBest(name,o){o=o||{};const n=String(name||'').toLowerCase().trim();if(!n||!ST||!ST.workoutLog)return null;let best={sessions:0,dist:null,dur:null,pace:null};
+  Object.keys(ST.workoutLog).sort().forEach(k=>{if(o.exclude&&o.exclude===k)return;const r=ST.workoutLog[k];(r.sections||[]).forEach(sec=>(sec.exs||[]).forEach(e=>{if(!e||String(e.n||'').toLowerCase().trim()!==n)return;
+    const sec_=(e.sets||[]).filter(s=>s.done&&s.sec>0).reduce((a,s)=>a+s.sec,0);let km=null;try{km=(e.cx&&e.cx.dist!=null)?e.cx.dist:(e.sets||[]).filter(s=>s.done).reduce((a,s)=>{const x=cSegDist(s,e);return x!=null?(a||0)+x:a},null)}catch(_){}
+    if(!(sec_>0)&&!(km>0))return;best.sessions++;const date=k.slice(0,10);
+    if(km>0&&(!best.dist||km>best.dist.km))best.dist={km:Math.round(km*1000)/1000,k,date};
+    if(sec_>0&&(!best.dur||sec_>best.dur.sec))best.dur={sec:sec_,k,date};
+    if(km>=0.4&&sec_>0){const p=sec_/km;if(!best.pace||p<best.pace.secPerKm)best.pace={secPerKm:Math.round(p),kmh:Math.round(km/(sec_/3600)*100)/100,km:Math.round(km*1000)/1000,k,date}}}))});
+  return best.sessions?best:null}

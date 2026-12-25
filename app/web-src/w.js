@@ -214,8 +214,7 @@ function buildTL(r,k){const S=startMs(r,k),E=wEnd(r,k);const res={S,E,segs:[],to
   if(!S||!E||E<=S)return res;res.workSec=(E-S)/1000;const iv=[];
   const add=(a,b,cat,src,meta)=>{a=Math.max(a,S);b=Math.min(b,E);if(b>a)iv.push(Object.assign({a,b,cat,pr:src==='manual'?100:TPRI[cat]||20,src},meta||{}))};
   r.sections.forEach((sec,si)=>sec.exs.forEach((e,ei)=>{
-    if(isCardio(e)){(e.sets||[]).forEach((s,ti)=>{if(!s.done||!(s.sec>0))return;const at=tms(s.at);if(s.man||!at){res.untimedCardio+=s.sec;return}add(at-s.sec*1000,at,'cardio','recorded',{si,ei,ti,label:e.n})});
-      if(e.live&&e.live.on&&!r.completed){const ls=liveSec(e);add(nowMs()-ls*1000,nowMs(),'cardio','recorded',{si,ei,ti:-1,label:e.n})}return}
+    if(isCardio(e)){cardioIntervals(e,r.completed).forEach(v=>{if(v.src==='untimed'){res.untimedCardio+=v.sec;return}add(v.a,v.b,'cardio',v.src,{si,ei,ti:v.ti,label:e.n})});return}
     (e.sets||[]).forEach((s,ti)=>{const at=tms(s.at);if(s.done&&s.st&&at&&at>s.st)add(s.st,at,'active','recorded',{si,ei,ti,label:e.n});
       if(!s.done&&s.st&&ST.act&&ST.act.k===k&&ST.act.si===si&&ST.act.ei===ei&&ST.act.ti===ti)add(s.st,nowMs(),'active','recorded',{si,ei,ti,label:e.n});
       const R=s.rest;if(R&&R.parts)R.parts.forEach(p=>add(p.a,p.b,p.cat,R.corrected?'manual':R.how==='auto'?'estimated':'recorded',{si,ei,ti,label:e.n,rest:1}))})}));

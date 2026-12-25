@@ -23,7 +23,7 @@ openPicker=function(target){EXP.target=target||{};EXP.q='';EXP.m='all';EXP.sel=[
   const ms=['all','recent'].concat(ST.favorites.length?['fav']:[]).concat([...new Set(allEx().map(e=>e.muscle))]);
   const old=EXP.target.sub&&EXP.target.k?gx(EXP.target.k,EXP.target.si,EXP.target.ei):null;
   openSheet(`<div class="xp"><div class="sh-t">${old?'Replace '+H(old.n):'Add exercises'}</div>${old?`<div class="sh-s">${anyLogged(old)?'Your logged sets stay with '+H(old.n)+'. Only the remaining sets move to the new exercise.':'Sets and reps carry over when the new exercise is tracked the same way. Weight never carries over.'}</div>`:`<div class="sh-s">Tap several to add them together.</div>`}
-  <label class="xp-s">${ic('search',18)}<input id="xp-q" autocomplete="off" placeholder="Search: name, muscle, equipment, RDL, supino…" aria-label="Search exercises" oninput="EXP.q=this.value;xpRefresh()"></label>
+  <label class="xp-s">${ic('search',18)}<input id="xp-q" autocomplete="off" placeholder="Search: name, muscle, equipment, RDL…" aria-label="Search exercises" oninput="EXP.q=this.value;xpRefresh()"></label>
   <div class="hscroll" id="pk-m">${ms.map(m=>`<button class="chip ${m==='all'?'on':''}" onclick="EXP.m='${m}';document.querySelectorAll('#pk-m .chip').forEach(c=>c.classList.toggle('on',c===this));xpRefresh()">${m==='all'?'All':m==='recent'?'Recent':m==='fav'?'Favorites':H(m)}</button>`).join('')}</div>
   <div id="pk-l" class="xp-l">${pickerList()}</div>${EXP.multi?`<div class="xp-foot" id="xp-foot">${xpFootHTML()}</div>`:''}</div>`)};
 function xpRefresh(){const l=$('pk-l');if(l)l.innerHTML=pickerList()}

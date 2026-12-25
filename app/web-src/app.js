@@ -129,7 +129,7 @@ const legendHTML=()=>`<div class="legend"><span><i class="dot st-done"></i>Compl
 
 /* ================= NAVIGATION ================= */
 let TAB='home';
-const TABS=[['home','home','Home'],['programs','grid','Programs'],['schedule','cal','Schedule'],['progress','chart','Progress'],['profile','user','Profile']];
+const TABS=[['home','home','Home'],['programs','grid','Train'],['schedule','cal','Schedule'],['progress','chart','Progress'],['profile','user','Profile']];
 function go(t){const pvTab=TAB;TAB=t;if(pvTab!==t&&typeof toastsClear==='function')toastsClear();document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id==='t-'+t));renderNav();render(t);motionEnter(t,pvTab);const sc=$('t-'+t);if(sc)sc.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}}
 function render(t){({home:rHome,programs:rPrograms,schedule:rSchedule,progress:rProgress,profile:rProfile})[t||TAB]()}
 const OV=[],OVR={};
