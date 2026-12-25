@@ -46,7 +46,7 @@ jobs:
           fi
   android:
     name: Android app (APK)
-    needs: prepare
+    # Runs on its own: it must not wait for a macOS runner, which only the iPhone build needs.
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
     steps:
@@ -57,7 +57,10 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: gradle, cache-dependency-path: 'app/android/**/*.gradle*' }
       - run: npm install --no-audit --no-fund
-      - run: node scripts/sync-web.mjs && npx cap sync android
+      - run: node scripts/sync-web.mjs
+      - run: '[ -d android ] || npx cap add android'
+      - run: node scripts/setup-android.mjs
+      - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
