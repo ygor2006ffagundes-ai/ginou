@@ -65,6 +65,8 @@ T('asks to be promoted to a Live Update (Android 16 status bar chip)', /requestP
 const alarms = sh('adb shell dumpsys alarm');
 T('end-of-rest alarm scheduled', alarms.includes(PKG) && /REST_END/.test(alarms));
 
+// a slow emulator can need minutes to find the button: make sure the rest can't run out meanwhile
+await p.evaluate(() => restAdj(900)); await sleep(1500);
 const end0 = await p.evaluate(() => ST.timer.end);
 // tap +15 in the notification shade, like a person would
 sh('adb shell cmd statusbar expand-notifications'); await sleep(3000);
