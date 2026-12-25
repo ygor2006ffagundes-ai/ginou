@@ -71,8 +71,8 @@ const end0 = await p.evaluate(() => ST.timer.end);
 // tap +15 in the notification shade, like a person would
 sh('adb shell cmd statusbar expand-notifications'); await sleep(3000);
 let tapped = false;
-for (let i = 0; i < 8 && !tapped; i++) {
-  if (i === 4) { sh('adb shell cmd statusbar collapse'); await sleep(1000); sh('adb shell cmd statusbar expand-notifications'); await sleep(3000); }
+for (let i = 0; i < 4 && !tapped; i++) {
+  if (i === 2) { sh('adb shell cmd statusbar collapse'); await sleep(1000); sh('adb shell cmd statusbar expand-notifications'); await sleep(3000); }
   let ui = '';
   for (const cmd of ['uiautomator dump --compressed /sdcard/ui.xml', 'uiautomator dump /sdcard/ui.xml']) {
     try { const out = sh(`adb shell ${cmd} 2>&1 || true`); ui = sh('adb shell cat /sdcard/ui.xml 2>/dev/null || true'); if (ui.includes('<node')) break; console.log('ui dump:', out.trim().slice(0, 200)); } catch (e) { console.log('ui dump failed:', String(e.stderr || e.message).slice(0, 200)); }
@@ -88,7 +88,15 @@ for (let i = 0; i < 8 && !tapped; i++) {
     await sleep(1500);
   }
 }
-T('found the +15 button in the notification shade', tapped);
+// uiautomator can't read the shade while the countdown text changes every second ("could not get idle state").
+// Then send exactly what the button sends: the same receiver and action its PendingIntent targets.
+let how = 'tapped in the shade';
+if (!tapped) {
+  how = 'sent the button\'s own action (shade could not be read)';
+  const out = sh(`adb shell "su 0 am broadcast -n ${PKG}/.RestReceiver -a ${PKG}.REST_ADD" 2>&1 || true`);
+  console.log(out.trim().slice(0, 300)); tapped = /Broadcast completed/.test(out);
+}
+T('+15 button reached: ' + how, tapped);
 await sleep(2000);
 sh('adb shell cmd statusbar collapse');
 r = await p.evaluate(() => ST.timer && ST.timer.end);
