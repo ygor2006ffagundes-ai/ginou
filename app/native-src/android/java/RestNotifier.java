@@ -86,6 +86,9 @@ public final class RestNotifier {
         return a + " · " + b;
     }
 
+    /** End time of the rest whose "Ready" alert has been posted with sound or vibration. */
+    private static volatile long alertedEnd = 0;
+
     public static void render(Context c, JSONObject s, boolean alert) {
         NotificationManagerCompat nm = NotificationManagerCompat.from(c);
         channels(c);
@@ -99,6 +102,10 @@ public final class RestNotifier {
         String setT = s.optString("setText", "");
         String next = s.optString("nextText", "");
         int step = s.optInt("step", 15);
+
+        // The "Ready" alert for this rest is already up: posting it again without sound would cut the sound short.
+        if (ready && !alert && end > 0 && end == alertedEnd) { alarm(c, null); return; }
+        alertedEnd = ready && alert ? end : 0;
 
         String ch = CH_LIVE;
         if (ready) {
