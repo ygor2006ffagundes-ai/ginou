@@ -48,7 +48,7 @@ function defMode(name,s){const p=CPROF[cProfKey(name)];if(p)return p.mode;const 
   if(info.muscle==='Cardio')return'level';
   if(/\d\s*m\b/i.test(sc)&&!/min/i.test(sc))return'dist';if(/\d\s*(s|sec|min)\b|\d+s\b|\d+s\//i.test(sc))return'time';if(info.equip==='Bodyweight')return'bw';return'weight'}
 function fieldsFor(m){return({weight:['w','r'],assist:['w','r'],bw:['r','w'],time:['sec'],dist:['dist','min'],interval:['sec','r'],mobility:['sec','r'],tread:['min'],level:['min'],cycle:['min']})[m]||['w','r']}
-function fLabel(f,m){if(f==='w')return m==='assist'?'−'+unit():m==='bw'?'+'+unit():unit();if(f==='r')return m==='interval'?'jumps':'reps';if(f==='sec')return m==='interval'?'work s':'sec';if(f==='min')return'min';return dunit()}
+function fLabel(f,m,u=unit()){if(f==='w')return m==='assist'?'−'+u:m==='bw'?'+'+u:u;if(f==='r')return m==='interval'?'jumps':'reps';if(f==='sec')return m==='interval'?'work s':'sec';if(f==='min')return'min';return dunit()}
 function planSets(e){if(isCardio(e))return[];const n=setsOf(e.s)||((e.mode==='time'||e.mode==='dist'||e.mode==='mobility')?1:e.mode==='interval'?5:3);const a=[];for(let i=0;i<Math.min(n,12);i++)a.push(blankSet(e));return a}
 
 /* ---- units ---- */
@@ -202,11 +202,14 @@ function cardioBody(r,k,si,ei){const e=r.sections[si].exs[ei],p=cProf(e)||CPROF.
 const _cDist=cDist;cDist=function(e){const d=_cDist(e);if(d!=null)return d;const cx=e.cx||{};if(cx.laps>0&&cx.pool>0)return cx.laps*cx.pool/1000;return null};
 
 /* card subtitle + counter for cardio */
-function xcSummary(e){if(isCardio(e)){const t=cTotalSec(e),d=cDist(e),sp=cAvgSpd(e);if(!t&&!(e.sets||[]).length){const pv=prevSets(e.n,SESS);if(pv){const tt=pv.sets.reduce((a,s)=>a+(s.sec||0),0);return tt?'Last time '+fmtClock(tt):''}return''}
+function xcSummary(e,r){if(isCardio(e)){const t=cTotalSec(e),d=cDist(e),sp=cAvgSpd(e);if(!t&&!(e.sets||[]).length){const pv=prevSets(e.n,SESS);if(pv){const tt=pv.sets.reduce((a,s)=>a+(s.sec||0),0);return tt?'Last time '+fmtClock(tt):''}return''}
     return[fmtClock(t),d!=null?distStr(d):'',sp&&e.mode==='tread'?spdDisp(sp)+' '+spdU()+' avg':''].filter(Boolean).join(' · ')}
-  const ok=(e.sets||[]).filter(s=>s.done&&s.t!=='warm');const m=e.mode||'weight';if(!ok.length){const pv=prevSets(e.n,SESS);const p=pv&&pv.sets&&pv.sets.find(s=>s.done);return p?`Last time ${m==='time'||m==='mobility'?(p.sec||0)+'s':m==='dist'?(p.dist||0)+dunit():(p.w?toDisp(p.w)+' × ':'')+(p.r||0)}`:''}
+  const ok=(e.sets||[]).filter(s=>s.done&&s.t!=='warm'),m=e.mode||'weight';
+  const format = s => fieldsFor(m).includes('w') ? weightSet(s,m,logUnit(e,r)) : setTxt(s,m);
+  if(!ok.length){const p=prevSets(e.n,SESS)?.sets[0];return p?'Last time '+format(p):''}
   if(m==='time'||m==='mobility')return ok.map(s=>fmtSec(s.sec)).join(', ');if(m==='interval')return ok.length+' round'+(ok.length===1?'':'s')+' · '+fmtSec(ok.reduce((a,s)=>a+(s.sec||0),0));
-  return ok.map(s=>m==='time'?(s.sec||0)+'s':m==='dist'?(s.dist||0)+dunit():(s.w?toDisp(s.w)+'×':'')+(s.r||0)).join(', ')}
+  if (fieldsFor(m).includes('w') && ok.some(s => s.w != null)) { const u = logUnit(e,r); return ok.map(s => prevShort(s,m,u).replace(' × ','×')).join(', ') + ' ' + u; }
+  return ok.map(format).join(', ')}
 const _setTxt=setTxt;setTxt=function(s,m){if(m==='mobility')return s&&s.sec!=null?fmtSec(s.sec):'—';if(m==='interval')return s?((s.sec!=null?fmtSec(s.sec):'—')+(s.r?' · '+s.r+' jumps':'')):'—';if(CARDIO_LIVE.indexOf(m)>=0&&m!=='dist')return s&&s.sec?fmtClock(s.sec):'—';return _setTxt(s,m)};
 
 /* live clock for running cardio */
@@ -216,7 +219,7 @@ function cRefresh(k,si,ei){upd()}
 
 /* ---- keep the new fields when data is loaded ---- */
 function migrateEx(e){if(!e||typeof e!=='object')e={n:String(e||'Exercise')};const x={id:e.id||uid('e'),n:String(e.n||e.name||'Exercise'),s:String(e.s||'')};if(e.note)x.note=String(e.note);x.mode=MODES[e.mode]?e.mode:defMode(x.n,x.s);if(e.rest)x.rest=int(e.rest)||null;if(e.group)x.group=String(e.group).slice(0,2);if(e.uni)x.uni=true;
-  x.sets=Array.isArray(e.sets)?e.sets.filter(z=>z&&typeof z==='object').map(z=>{const o={id:z.id||uid('t'),t:['warm','work','drop','fail'].indexOf(z.t)>=0?z.t:'work',w:num(z.w),r:int(z.r),sec:int(z.sec),dist:num(z.dist),rpe:num(z.rpe),rir:int(z.rir),done:!!z.done,at:z.at||null,note:z.note?String(z.note):'',tr:z.tr?String(z.tr):'',tsec:int(z.tsec),tdist:num(z.tdist)};
+  x.sets=Array.isArray(e.sets)?e.sets.filter(z=>z&&typeof z==='object').map(z=>{const o={id:z.id||uid('t'),t:['warm','work','drop','fail'].indexOf(z.t)>=0?z.t:'work',w:num(z.w),r:int(z.r),sec:int(z.sec),dist:num(z.dist),rpe:num(z.rpe),rir:int(z.rir),done:!!z.done,at:z.at||null,note:z.note?String(z.note):'',tr:z.tr?String(z.tr):'',tsec:int(z.tsec),tdist:num(z.tdist)};if(z.tw!=null&&Number.isFinite(+z.tw)&&+z.tw>=0)o.tw=+z.tw;
     ['spd','inc','lvl','rpm','spm','watt'].forEach(f=>{if(z[f]!=null&&isFinite(+z[f]))o[f]=+z[f]});if(z.seg)o.seg=1;if(z.man)o.man=1;if(z.st!=null&&isFinite(+z.st)&&+z.st>0)o.st=+z.st;if(Array.isArray(z.pz)){const pz=z.pz.filter(p=>p&&isFinite(+p.a)&&isFinite(+p.b)&&+p.b>+p.a).map(p=>({a:+p.a,b:+p.b}));if(pz.length)o.pz=pz}if(z.stEst)o.stEst=1;if(z.rest&&typeof z.rest==='object'&&isFinite(+z.rest.start)){const R=z.rest;o.rest={start:+R.start,end:+R.end||+R.start,plan:int(R.plan),parts:Array.isArray(R.parts)?R.parts.filter(p=>p&&TCAT[p.cat]&&isFinite(+p.a)&&isFinite(+p.b)&&+p.b>=+p.a).map(p=>({cat:p.cat,a:+p.a,b:+p.b})):[],sched:num(R.sched),ext:num(R.ext),wait:num(R.wait),paused:num(R.paused),unk:num(R.unk),how:String(R.how||'')};if(R.corrected)o.rest.corrected=R.corrected;if(R.orig)o.rest.orig=R.orig}return o}):[];
   if(e.legacy&&typeof e.legacy==='object')x.legacy={w:num(e.legacy.w),r:e.legacy.r==null?'':String(e.legacy.r),done:!!e.legacy.done};
   else if((e.w!=null&&e.w!=='')||(e.r!=null&&e.r!=='')||e.done)x.legacy={w:num(e.w),r:e.r==null?'':String(e.r),done:!!e.done};

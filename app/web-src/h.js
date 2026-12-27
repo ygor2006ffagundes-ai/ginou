@@ -66,3 +66,267 @@ function cardioTiles(r,tile){const c=cardioDone(r);if(!c.length||liftDone(r))ret
   const t=[tile(1,'clock',fmtHM(Math.max(1,Math.round(sec/60))),'Cardio time')];if(km>0)t.push(tile(2,'target',H(distStr(km)),'Distance'));
   if(km>0&&sec>0&&one&&one!=='elliptical'){const kmh=km/(sec/3600);t.push(one==='bike'?tile(3,'bolt',H(spdDisp(kmh)+' '+spdU()),'Average speed'):tile(3,'bolt',H(one==='swim'?pace100({sec,km}):one==='rower'?pace500({sets:[{done:true,sec,dist:km}],mode:'cycle'}):paceTxt(kmh)),'Average pace'))}
   return t.join('')}
+
+/* Weight preferences are UI state. The workout log and all calculations stay in kg. */
+const validUnit = u => u === 'kg' || u === 'lb';
+const unitName = u => u === 'lb' ? 'pounds' : 'kilograms';
+const unitSlug = n => String(n || '').normalize('NFC').toLowerCase().trim().replace(/\s+/g,' ');
+const unitLibrary = new Map(EX_LIB.filter(x => x.id).map(x => [unitSlug(x.name), String(x.id)]));
+const historyUnits = new WeakMap();
+
+function weightKey(e, create = false) {
+  const name = unitSlug(e.n);
+  const c = ST.customExercises.find(x => unitSlug(x.name) === name);
+  if (c) {
+    if (create && !c.unitId && !c.id) c.unitId = uid('u');
+    return 'custom:' + (c.unitId || c.id || name);
+  }
+  return unitLibrary.has(name) ? 'lib:' + unitLibrary.get(name) : 'name:' + name;
+}
+function logUnit(e, r) {
+  if (r.completed) return historyUnits.get(e) || unit();
+  const slots = ST.unitSession;
+  const local = slots && slots.id === r.id && slots.cards?.['e:' + e.id];
+  if (validUnit(local)) return local;
+  const pref = ST.exUnit?.[weightKey(e)];
+  return validUnit(pref) ? pref : unit();
+}
+function rememberUnit(e, r, u) {
+  if (r.completed) { historyUnits.set(e, u); return; }
+  const key = weightKey(e, true);
+  const peers = r.sections.flatMap(s => s.exs).filter(x =>
+    fieldsFor(x.mode).includes('w') && weightKey(x) === key);
+  // Duplicate stations share a future preference, but never flip each other mid-session.
+  if (peers.length > 1 || (ST.unitSession?.id === r.id && ST.unitSession?.cards?.['e:' + e.id])) {
+    if (ST.unitSession?.id !== r.id || !ST.unitSession?.cards)
+      ST.unitSession = {id:r.id, cards:{}};
+    for (const x of peers) ST.unitSession.cards['e:' + x.id] = x === e ? u : logUnit(x,r);
+  }
+  if (!ST.exUnit || typeof ST.exUnit !== 'object' || Array.isArray(ST.exUnit)) ST.exUnit = {};
+  if (u === appUnit()) delete ST.exUnit[key];
+  else ST.exUnit[key] = u;
+  save();
+}
+function resetLogUnits() {
+  delete ST.exUnit;
+  delete ST.unitSession;
+  save();
+  upd();
+  toast('Exercises follow the weight setting');
+}
+function weightControl(e, u) {
+  return `<div class="wu-switch" role="group" aria-label="Weight unit for ${H(e.n)}" data-unit="${u}">
+    <span class="wu-well" aria-hidden="true"><i></i></span>
+    <span class="wu-3d" aria-hidden="true"><span class="wu-ball"><i class="wu-tex"></i><b class="k">kg</b><b class="l">lb</b></span><span class="wu-glass"><i></i><i></i></span></span>
+    ${['kg','lb'].map(v => `<button type="button" data-choice="${v}" aria-pressed="${v===u}"
+      aria-label="${unitName(v)}">${v}</button>`).join('')}
+  </div><span class="sr-only" data-w-announce role="status" aria-atomic="true"></span>`;
+}
+function weightAddress(k,si,ei,e) {
+  return `data-wu="${H(k)}:${si}:${ei}" data-wu-id="${H(e.id)}"`;
+}
+function weightCaption(e,u) {
+  const what = e.mode==='bw' ? 'Added weight' : e.mode==='assist' ? 'Assistance' : 'Weight';
+  return what + (e.uni ? ' per side' : '') + ' in ' + unitName(u);
+}
+function loadText(kg, m, u) {
+  return (m==='bw' ? '+' : m==='assist' ? '−' : '') + fmtW(kg,u);
+}
+function prevShort(s,m,u) {
+  if (!s) return '—';
+  return s.w == null ? weightSet(s,m,u) : (m==='bw' ? '+' : m==='assist' ? '−' : '') + toDisp(s.w,u) + ' × ' + (s.r ?? '—');
+}
+function weightSet(s,m,u) {
+  if (!s) return '—';
+  return (s.w == null ? '' : loadText(s.w,m,u) + ' × ') + (s.r ?? '—') + (s.w == null ? ' reps' : '');
+}
+function prevLabel(s,e,u) {
+  if (!s) return 'No previous set';
+  const kind = e.mode==='bw' ? ' added' : e.mode==='assist' ? ' assistance' : '';
+  const w = s.w == null ? '' : toDisp(s.w,u) + ' ' + unitName(u) + kind + (e.uni?' per side':'') + ', ';
+  return 'Copy previous set, ' + w + (s.r ?? 'unknown') + ' reps';
+}
+function weightHint(s,p,u) {
+  return toDisp(p?.w ?? s.tw, u) || u;
+}
+function weightInput(e,s,p,u,k,si,ei,ti,guided) {
+  const label = weightCaption(e,u) + ', set ' + (ti+1);
+  return `<input class="${guided?'inp':'sx-i'}" inputmode="decimal" autocomplete="off"
+    data-w-input="${ti}" data-input-unit="${u}" aria-label="${H(label)}"
+    value="${toDisp(s.w,u)}" placeholder="${weightHint(s,p,u)}"
+    oninput="setField('${k}',${si},${ei},${ti},'w',this.value,this)"
+    ${guided && s.done ? 'disabled' : ''}>`;
+}
+function logWeightReady(k,si,ei,ti) {
+  for (const root of document.querySelectorAll('[data-wu]')) {
+    if (root.dataset.wu !== k+':'+si+':'+ei) continue;
+    for (const input of root.querySelectorAll('[data-w-input][aria-invalid="true"]')) {
+      if ((ti == null || +input.dataset.wInput === ti) && input.getClientRects().length) {
+        input.reportValidity();
+        return false;
+      }
+    }
+  }
+  return true;
+}
+/* everything about one exercise is shown in its own unit; totals across exercises stay in the app's unit */
+function exerciseUnit(n) {
+  const pref = ST.exUnit?.[weightKey({n})];
+  return validUnit(pref) ? pref : appUnit();
+}
+function inExerciseUnit(n, fn) {
+  const was = UNIT_CTX;
+  UNIT_CTX = n ? exerciseUnit(n) : was;
+  try { return fn(); } finally { UNIT_CTX = was; }
+}
+{ const page = oEx, sheet = daExSheet;
+  oEx = function () { return inExerciseUnit(EXC && EXC.name, page); };
+  daExSheet = function (name, metric) { return inExerciseUnit(name, () => sheet(name, metric)); }; }
+function unitPose(g, p) {
+  if (!g.style) return;
+  const c = Math.max(0, Math.min(1, p));
+  g._p = p;
+  g.style.setProperty('--p', p.toFixed(4));
+  g.style.setProperty('--s', Math.sin(Math.PI * c).toFixed(4));
+  const turn = Math.PI * p, wide = Math.abs(Math.cos(turn)), edge = Math.abs(Math.sin(turn));
+  g.style.setProperty('--c', wide.toFixed(4));
+  g.style.setProperty('--t', edge.toFixed(4));
+  g.style.setProperty('--o', (p < .5 ? edge : -edge).toFixed(4));
+  g.style.setProperty('--z', p < .5 ? '3' : '1');
+  g.style.setProperty('--f', (c * c * (1.9 - .9 * c)).toFixed(4));
+}
+function unitRest(g) {
+  g._p = g._run = null;
+  for (const v of ['--p','--s','--f','--c','--t','--o','--z']) g.style?.removeProperty(v);
+}
+/* a light spring from wherever the ball is now to its new side; a new tap or drag can interrupt it */
+function unitRoll(g) {
+  const to = g.dataset.unit === 'lb' ? 1 : 0;
+  let p = g._p ?? 1 - to, v = 0, last = 0;
+  if (RM() || typeof performance === 'undefined' || !g.style) return unitRest(g);
+  const run = g._run = {};
+  unitPose(g, p);
+  const step = t => {
+    if (g._run !== run) return;
+    let dt = Math.min(.05, last ? (t - last) / 1000 : 1 / 60);
+    last = t;
+    for (; dt > 0; dt -= .004) { const h = Math.min(dt, .004); v += ((to - p) * 150 - v * 18) * h; p += v * h; }
+    if (!g.isConnected || (Math.abs(to - p) < .002 && Math.abs(v) < .02)) return unitRest(g);
+    unitPose(g, p);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function applyLogUnit(control, u) {
+  const host = control.closest('[data-wu]');
+  if (!host?.isConnected || !validUnit(u)) return;
+  const [k,si,ei] = host.dataset.wu.split(':');
+  const r = ST.workoutLog[k], e = r?.sections[si]?.exs[ei];
+  if (!e || String(e.id ?? '') !== host.dataset.wuId || !fieldsFor(e.mode).includes('w')) return;
+  if (u === logUnit(e,r) || !logWeightReady(k,si,ei)) return;
+  rememberUnit(e,r,u);
+  const prev = prevSets(e.n,k)?.sets || [];
+  // Update the open card, guided overlay and detail log without replacing the focused button.
+  for (const root of document.querySelectorAll('[data-wu]')) {
+    if (root.dataset.wu !== host.dataset.wu || root.dataset.wuId !== host.dataset.wuId) continue;
+    for (const group of root.querySelectorAll('.wu-switch')) {
+      group.dataset.unit = u;
+      unitRoll(group);
+      for (const btn of group.querySelectorAll('[data-choice]'))
+        btn.setAttribute('aria-pressed', String(btn.dataset.choice === u));
+    }
+    for (const el of root.querySelectorAll('[data-w-label]'))
+      el.textContent = fLabel('w',e.mode,u);
+    for (const input of root.querySelectorAll('[data-w-input]')) {
+      const i = Number(input.dataset.wInput), s = e.sets[i];
+      if (!s) continue;
+      input.dataset.inputUnit = u;
+      input.value = toDisp(s.w,u);
+      if (!RM() && input.animate) input.animate([{opacity:.15,transform:'translateY('+(u==='lb'?6:-6)+'px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
+      input.placeholder = weightHint(s,prev[i],u);
+      input.setAttribute('aria-label',weightCaption(e,u)+', set '+(i+1));
+      input.setCustomValidity('');
+      input.removeAttribute('aria-invalid');
+    }
+    for (const el of root.querySelectorAll('[data-w-prev]')) {
+      const p = prev[el.dataset.wPrev];
+      el.textContent = prevShort(p,e.mode,u);
+      el.setAttribute('aria-label',prevLabel(p,e,u));
+    }
+    for (const el of root.querySelectorAll('[data-w-target]'))
+      el.textContent = loadText(e.sets[el.dataset.wTarget].tw,e.mode,u);
+    for (const el of root.querySelectorAll('[data-w-legacy]'))
+      el.textContent = legacyTxt(e,u);
+    const summary = root.closest('.xc')?.querySelector('.xc-s');
+    if (summary) summary.textContent = xcSummary(e,r) || e.s;
+  }
+  if (host.closest?.('#o-ex')) setTimeout(() => { if (!host.contains(document.activeElement) || !document.activeElement.matches('input')) lxRe(); }, 260);
+  const announcement = host.querySelector('[data-w-announce]');
+  if (announcement) announcement.textContent = e.n + ', weights in ' + unitName(u);
+  const t = ST.timer;
+  if (t && t.k===k && +t.si===+si && +t.ei===+ei) {
+    for (const el of document.querySelectorAll('.rk-did')) el.innerHTML = rcDid(t);
+  }
+}
+
+(() => {
+  let gesture = null, suppress = null;
+  function end(ev) {
+    const g = gesture;
+    if (!g || ev.pointerId !== g.id) return;
+    gesture = null;
+    const dx = ev.clientX - g.x, dy = ev.clientY - g.y;
+    if (g.drag) setTimeout(() => { if (g.control._p != null && !g.control._run) unitRoll(g.control); }, 0);
+    if (ev.type !== 'pointerup' || g.vertical || g.moved || Math.hypot(dx,dy) >= 9) {
+      suppress = g.control;
+      if (ev.type === 'pointerup' && !g.vertical && Math.abs(dx) >= 18 && Math.abs(dx) > Math.abs(dy)*1.5)
+        applyLogUnit(g.control,dx>0 ? 'lb' : 'kg');
+    }
+  }
+  document.addEventListener('pointerdown',ev => {
+    suppress = null;
+    if (gesture) { gesture.vertical = true; return; }
+    const btn = ev.target.closest?.('.wu-switch button');
+    if (!btn || !ev.isPrimary || ev.button !== 0) return;
+    gesture = {id:ev.pointerId,x:ev.clientX,y:ev.clientY,control:btn.parentElement};
+    if (btn.setPointerCapture && !btn.hasPointerCapture?.(ev.pointerId)) {
+      try { btn.setPointerCapture(ev.pointerId); } catch { gesture = null; }
+    }
+  },{passive:true});
+  document.addEventListener('pointermove',ev => {
+    const g = gesture;
+    if (!g || g.id !== ev.pointerId) return;
+    const dx = Math.abs(ev.clientX-g.x), dy = Math.abs(ev.clientY-g.y);
+    if (Math.hypot(dx,dy)>=9) g.moved = true;
+    if (dy>=8 && dy>=dx && !g.drag) g.vertical = true;
+    if (!g.vertical && (g.drag || (dx>=5 && dx>dy))) {
+      g.drag = true;
+      const from = g.control.dataset.unit === 'lb' ? 1 : 0;
+      g.control._run = null;
+      unitPose(g.control, Math.max(0, Math.min(1, from + (ev.clientX-g.x)/48)));
+    }
+  },{passive:true});
+  for (const type of ['pointerup','pointercancel','lostpointercapture'])
+    document.addEventListener(type,end,{passive:true});
+  window.addEventListener('blur',() => { gesture = null; suppress = null; });
+  document.addEventListener('click',ev => {
+    const btn = ev.target.closest?.('.wu-switch button');
+    if (!btn) return;
+    if (suppress === btn.parentElement && ev.detail !== 0) {
+      suppress = null;
+      ev.preventDefault();
+      return;
+    }
+    applyLogUnit(btn.parentElement,btn.dataset.choice);
+  });
+  document.addEventListener('keydown',ev => {
+    const btn = ev.target.closest?.('.wu-switch button');
+    if (!btn || ev.altKey || ev.metaKey || ev.ctrlKey) return;
+    const u = {ArrowLeft:'kg',Home:'kg',ArrowRight:'lb',End:'lb'}[ev.key];
+    if (!validUnit(u)) return;
+    ev.preventDefault();
+    const group = btn.parentElement;
+    applyLogUnit(group,u);
+    if (group.dataset.unit === u) group.querySelector('[data-choice="'+u+'"]').focus({preventScroll:true});
+  });
+})();

@@ -365,12 +365,24 @@ const SET_DEF={unit:'kg',rest:90,autoRest:true,goal:'',prefDays:[],showPower:tru
 const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
 const int=v=>{if(v==null||v==='')return null;const n=parseInt(v,10);return isFinite(n)?n:null};
-const unit=()=>ST.settings&&ST.settings.unit==='lb'?'lb':'kg';
-const dunit=()=>ST.settings&&ST.settings.dist?(ST.settings.dist==='mi'?'mi':'km'):(unit()==='lb'?'mi':'km');
+let UNIT_CTX=null;
+const appUnit=()=>ST.settings&&ST.settings.unit==='lb'?'lb':'kg';
+const unit=()=>UNIT_CTX||appUnit();
+const dunit=()=>ST.settings&&ST.settings.dist?(ST.settings.dist==='mi'?'mi':'km'):(appUnit()==='lb'?'mi':'km');
 const bunit=()=>ST.settings&&ST.settings.body==='in'?'in':'cm';
-const toDisp=kg=>{if(kg==null||kg==='')return'';const v=unit()==='lb'?kg*LB:kg;return String(Math.round(v*10)/10)};
-const fromDisp=v=>{const n=num(v);if(n==null||n<0)return null;return Math.round((unit()==='lb'?n/LB:n)*10000)/10000};
-const fmtW=kg=>toDisp(kg)+' '+unit();
+const toDisp = (kg,u=unit()) => {
+  if (kg == null || kg === '' || !Number.isFinite(+kg)) return '';
+  const v = u === 'lb' ? kg * LB : +kg;
+  return String(Math.round(v * 10) / 10);
+};
+const fromDisp = (v,u=unit()) => {
+  const text = String(v ?? '').trim().replace(',','.');
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return null;
+  const kg = u === 'lb' ? Number(text) / LB : Number(text);
+  const stored = Math.round(kg * 10000) / 10000;
+  return Number.isFinite(stored) ? stored : null;
+};
+const fmtW = (kg,u=unit()) => toDisp(kg,u) + ' ' + u;
 const fmtMass=kg=>Math.round((unit()==='lb'?kg*LB:kg)||0).toLocaleString('en-US')+' '+unit();
 const fmtSec=s=>{s=s||0;const m=Math.floor(s/60),x=s%60;return m?m+':'+pad2(x):x+'s'};
 const fmtClock=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+pad2(m):m)+':'+pad2(x)};
@@ -396,7 +408,7 @@ function migrateEx(e){if(!e||typeof e!=='object')e={n:String(e||'Exercise')};con
   else if((e.w!=null&&e.w!=='')||(e.r!=null&&e.r!=='')||e.done)x.legacy={w:num(e.w),r:e.r==null?'':String(e.r),done:!!e.done};
   return x}
 function migrateRec(r,k){if(!r||typeof r!=='object'||Array.isArray(r))throw new Error('The workout on '+k+' is damaged');const o=Object.assign({planId:null,name:'Workout',type:'full',level:'',cat:'',timeIn:'',timeOut:'',completed:false,started:false,note:''},r);o.id=o.id||'s'+k.replace(/-/g,'')+Math.random().toString(36).slice(2,6);o.name=String(o.name||'Workout');if(TYPES.indexOf(o.type)<0)o.type='full';o.completed=!!o.completed;o.started=!!o.started||o.completed;if(!Array.isArray(o.sections))o.sections=[];o.sections=o.sections.map(sec=>({label:String((sec&&sec.label)||'Exercises'),exs:(sec&&Array.isArray(sec.exs)?sec.exs:[]).map(migrateEx)}));return o}
-function migrateState(o){if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('This isn’t Ginou data');if(o.workoutLog==null||typeof o.workoutLog!=='object'||Array.isArray(o.workoutLog))throw new Error('Workout history is missing or damaged');const s=Object.assign(DEF(),o);s.settings=Object.assign({},SET_DEF,DEF().settings,o.settings||{});if(s.settings.unit!=='lb')s.settings.unit='kg';s.profile=Object.assign(DEF().profile,o.profile||{});['saved','notifRead','photos'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});['hr','customRoutines','customExercises'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});const L={};Object.keys(o.workoutLog).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))throw new Error('Unexpected date “'+k+'” in history');L[k]=migrateRec(o.workoutLog[k],k)});s.workoutLog=L;if(!s.settings.dist)s.settings.dist=s.settings.unit==='lb'?'mi':'km';if(!s.settings.body)s.settings.body='cm';if(!s.setup||typeof s.setup!=='object')s.setup=null;if(!Array.isArray(s.favorites))s.favorites=[];if(!s.habits||typeof s.habits!=='object')s.habits={on:[],log:{}};if(!s.feel||typeof s.feel!=='object')s.feel={};delete s.prEvents;delete s.streak;delete s._readonly;delete s.migratedFrom;s.schema=SCHEMA;return s}
+function migrateState(o){if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('This isn’t Ginou data');if(o.workoutLog==null||typeof o.workoutLog!=='object'||Array.isArray(o.workoutLog))throw new Error('Workout history is missing or damaged');const s=Object.assign(DEF(),o);s.settings=Object.assign({},SET_DEF,DEF().settings,o.settings||{});if(s.settings.unit!=='lb')s.settings.unit='kg';s.profile=Object.assign(DEF().profile,o.profile||{});['saved','notifRead','photos','exUnit'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});['hr','customRoutines','customExercises'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(s.unitSession&&(!s.unitSession.id||!s.unitSession.cards||typeof s.unitSession.cards!=='object'||Array.isArray(s.unitSession.cards)))delete s.unitSession;const L={};Object.keys(o.workoutLog).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))throw new Error('Unexpected date “'+k+'” in history');L[k]=migrateRec(o.workoutLog[k],k)});s.workoutLog=L;if(!s.settings.dist)s.settings.dist=s.settings.unit==='lb'?'mi':'km';if(!s.settings.body)s.settings.body='cm';if(!s.setup||typeof s.setup!=='object')s.setup=null;if(!Array.isArray(s.favorites))s.favorites=[];if(!s.habits||typeof s.habits!=='object')s.habits={on:[],log:{}};if(!s.feel||typeof s.feel!=='object')s.feel={};delete s.prEvents;delete s.streak;delete s._readonly;delete s.migratedFrom;s.schema=SCHEMA;return s}
 
 /* ---------- load / save with protection ---------- */
 let LOAD_ISSUE=null,LOAD_RAW=null,SAVE_WARN=0;
@@ -447,23 +459,105 @@ function exHistory(name){const n=name.toLowerCase(),rows=[];Object.keys(ST.worko
 const SET_LBL={warm:'W',drop:'D',fail:'F'},SET_NAME={warm:'Warm-up',work:'Working set',drop:'Drop set',fail:'To failure'};
 function fieldsFor(m){return({weight:['w','r'],assist:['w','r'],bw:['r','w'],time:['sec'],dist:['dist','min']})[m]||['w','r']}
 function fLabel(f,m){if(f==='w')return m==='assist'?'−'+unit():m==='bw'?'+'+unit():unit();if(f==='r')return'reps';if(f==='sec')return'sec';if(f==='min')return'min';return dunit()}
-function fGet(s,f){if(!s)return'';if(f==='w')return s.w==null?'':toDisp(s.w);if(f==='r')return s.r==null?'':String(s.r);if(f==='sec')return s.sec==null?'':String(s.sec);if(f==='min')return s.sec==null?'':String(Math.round(s.sec/6)/10);if(f==='dist'){if(s.dist==null)return'';return String(Math.round((dunit()==='mi'?s.dist*KM_MI:s.dist)*100)/100)}return''}
-function fPut(s,f,v){v=String(v==null?'':v).trim();const lim={w:1000,r:500,sec:36000,min:600,dist:1000}[f];if(v!==''&&lim){const n=parseFloat(v.replace(',','.'));if(isFinite(n)){if(n<0)v='0';else if(n>lim){v=String(lim);toast('That looks too high. Capped at '+lim+'.')}}}if(f==='w')s.w=v===''?null:fromDisp(v);else if(f==='r'){const n=int(v);s.r=n==null||n<0?null:n}else if(f==='sec'){const n=int(v);s.sec=n==null||n<0?null:n}else if(f==='min'){const n=num(v);s.sec=n==null||n<0?null:Math.round(n*60)}else if(f==='dist'){const n=num(v);s.dist=n==null||n<0?null:Math.round((dunit()==='mi'?n/KM_MI:n)*1000)/1000}}
+function fGet(s,f,u=unit()){if(!s)return'';if(f==='w')return s.w==null?'':toDisp(s.w,u);if(f==='r')return s.r==null?'':String(s.r);if(f==='sec')return s.sec==null?'':String(s.sec);if(f==='min')return s.sec==null?'':String(Math.round(s.sec/6)/10);if(f==='dist'){if(s.dist==null)return'';return String(Math.round((dunit()==='mi'?s.dist*KM_MI:s.dist)*100)/100)}return''}
+function fPut(s,f,v,u=unit()){
+  v=String(v==null?'':v).trim();
+  if (f==='w') {
+    if (v==='') { s.w = null; return true; }
+    const kg = fromDisp(v,u);
+    if (kg == null || kg > 1000) return false;
+    s.w = kg;
+    return true;
+  }
+  const lim={r:500,sec:36000,min:600,dist:1000}[f];if(v!==''&&lim){const n=parseFloat(v.replace(',','.'));if(isFinite(n)){if(n<0)v='0';else if(n>lim){v=String(lim);toast('That looks too high. Capped at '+lim+'.')}}}if(f==='r'){const n=int(v);s.r=n==null||n<0?null:n}else if(f==='sec'){const n=int(v);s.sec=n==null||n<0?null:n}else if(f==='min'){const n=num(v);s.sec=n==null||n<0?null:Math.round(n*60)}else if(f==='dist'){const n=num(v);s.dist=n==null||n<0?null:Math.round((dunit()==='mi'?n/KM_MI:n)*1000)/1000}}
 function fTarget(s,f){if(f==='r')return s.tr||'';if(f==='sec')return s.tsec?String(s.tsec):'';if(f==='min')return s.tsec?String(Math.round(s.tsec/6)/10):'';if(f==='dist')return s.tdist?String(dunit()==='mi'?Math.round(s.tdist*KM_MI*100)/100:s.tdist):'';return''}
 function setTxt(s,m){if(!s)return'—';if(m==='time')return s.sec!=null?fmtSec(s.sec):'—';if(m==='dist')return distStr(s.dist)+(s.sec?' · '+fmtSec(s.sec):'');if(m==='bw')return(s.r!=null?s.r:'—')+' reps'+(s.w?' +'+toDisp(s.w):'');if(m==='assist')return(s.r!=null?s.r:'—')+' · −'+(s.w!=null?toDisp(s.w):'—');return(s.w!=null?toDisp(s.w):'—')+' × '+(s.r!=null?s.r:'—')}
-function legacyTxt(e){const L=e.legacy;return[(L.w?fmtW(L.w):''),(L.r?L.r+' reps':'')].filter(Boolean).join(' × ')||'checked off'}
-function setRows(r,k,si,ei){const e=r.sections[si].exs[ei];const m=e.mode||'weight';const F=fieldsFor(m);const pv=prevSets(e.n,k);const cl=F.length===1?'sx-row one':'sx-row';let h='';
-  if(e.legacy)h+=`<div class="small" style="margin-top:8px">${ic('info',13)} Logged before set tracking: <b style="color:var(--text)">${H(legacyTxt(e))}</b>${e.legacy.done?'':' (not marked done)'}</div>`;
-  if(!e.sets.length)return h+`<button class="btn btn-s btn-sm btn-w" style="margin-top:10px" onclick="addSet('${k}',${si},${ei})">${ic('plus',15)}Add a set</button>`;
-  h+=`<div class="sx"><div class="${cl} sx-hd"><span>Set</span><span>Previous</span>${F.map(f=>`<span style="text-align:center">${fLabel(f,m)}</span>`).join('')}<span></span></div>`;let wn=0;
-  e.sets.forEach((s,ti)=>{const lab=s.t==='work'?String(++wn):SET_LBL[s.t];const p=pv?pv.sets[ti]:null;const ex=[s.rpe!=null?'RPE '+s.rpe:'',s.rir!=null?'RIR '+s.rir:'',s.note].filter(Boolean).join(' · ');
-    h+=`<div data-set="${k}-${si}-${ei}-${ti}" class="${cl} ${s.done?'done':''} ${s.done&&JUST&&JUST.k===k&&JUST.si===si&&JUST.ei===ei&&JUST.ti===ti&&Date.now()-JUST.t<700?'just':''}"><button class="sx-l ${s.t}" onclick="setMenu('${k}',${si},${ei},${ti})" aria-label="${SET_NAME[s.t]} ${ti+1}: options">${lab}</button><button class="sx-p" ${p?`onclick="usePrev('${k}',${si},${ei},${ti})" title="Tap to copy"`:'disabled'} aria-label="Previous: ${p?H(setTxt(p,m)):'none'}">${p?H(setTxt(p,m)):'—'}</button>${F.map(f=>`<input class="sx-i" inputmode="${f==='r'||f==='sec'?'numeric':'decimal'}" value="${H(fGet(s,f))}" placeholder="${H(p&&fGet(p,f)!==''?fGet(p,f):f==='w'?unit():f==='r'?'reps':f==='sec'?'sec':f==='dist'?dunit():'')}" aria-label="${fLabel(f,m)}, set ${ti+1}" oninput="setField('${k}',${si},${ei},${ti},'${f}',this.value)">`).join('')}<button class="sx-c" onclick="toggleSet('${k}',${si},${ei},${ti})" aria-label="${s.done?'Undo':'Complete'} set ${ti+1}" aria-pressed="${s.done}">${ic('check',18)}</button></div>${ex?`<div class="sx-x">${H(ex)}</div>`:''}`});
-  return h+`<button class="btn btn-s btn-sm" style="margin-top:8px" onclick="addSet('${k}',${si},${ei})">${ic('plus',15)}Add set</button></div>`}
+function historySet(s,m) {
+  return fieldsFor(m).includes('w') ? weightSet(s,m,unit()) : setTxt(s,m);
+}
+function legacyTxt(e,u=unit()){const L=e.legacy;return[(L.w?fmtW(L.w,u):''),(L.r?L.r+' reps':'')].filter(Boolean).join(' × ')||'checked off'}
+function setRows(r,k,si,ei) {
+  const e = r.sections[si].exs[ei], m = e.mode || 'weight', F = fieldsFor(m);
+  const weighted = F.includes('w'), u = weighted ? logUnit(e,r) : unit();
+  const pv = prevSets(e.n,k), cl = F.length === 1 ? 'sx-row one' : 'sx-row';
+  let h = '';
+  if (e.legacy) h += `<div class="small" style="margin-top:8px">${ic('info',13)} Logged before set tracking: <b data-w-legacy style="color:var(--text)">${H(legacyTxt(e,u))}</b>${e.legacy.done?'':' (not marked done)'}</div>`;
+  if (!e.sets.length) return h + `<button class="btn btn-s btn-sm btn-w" style="margin-top:10px" onclick="addSet('${k}',${si},${ei})">${ic('plus',15)}Add a set</button>`;
+  h += `<div class="sx${weighted?' wu-table '+m:''}"><div class="${cl} sx-hd">
+    <span>Set</span><span>Previous</span>${F.map(f => `<span ${f==='w'?'data-w-label':''} style="text-align:center">${fLabel(f,m,u)}</span>`).join('')}<span></span></div>`;
+  let wn = 0;
+  e.sets.forEach((s,ti) => {
+    const lab = s.t==='work' ? String(++wn) : SET_LBL[s.t], p = pv?.sets[ti];
+    const ex = [s.rpe!=null?'RPE '+s.rpe:'',s.rir!=null?'RIR '+s.rir:'',s.note].filter(Boolean).join(' · ');
+    const just = s.done && JUST && JUST.k===k && JUST.si===si && JUST.ei===ei && JUST.ti===ti && Date.now()-JUST.t<700;
+    const args = `'${k}',${si},${ei},${ti}`;
+    const previous = weighted ? prevShort(p,m,u) : setTxt(p,m);
+    const prevAria = weighted ? prevLabel(p,e,u) : p ? 'Copy previous set, '+previous : 'No previous set';
+    h += `<div data-set="${k}-${si}-${ei}-${ti}" class="${cl} ${s.done?'done':''} ${just?'just':''}">
+      <button class="sx-l ${s.t}" onclick="setMenu(${args})" aria-label="${SET_NAME[s.t]} ${ti+1}: options">${lab}</button>
+      <button class="sx-p" ${weighted?`data-w-prev="${ti}"`:''} ${p?`onclick="usePrev(${args})" title="Tap to copy"`:'disabled'} aria-label="${H(prevAria)}">${H(previous)}</button>
+      ${F.map(f => {
+        if (f==='w') return weightInput(e,s,p,u,k,si,ei,ti,false);
+        const hint = fGet(p,f) || (f==='r'?'reps':f==='sec'?'sec':f==='dist'?dunit():'');
+        return `<input class="sx-i" inputmode="${f==='r'||f==='sec'?'numeric':'decimal'}" value="${H(fGet(s,f))}" placeholder="${H(hint)}" aria-label="${fLabel(f,m)}, set ${ti+1}" oninput="setField(${args},'${f}',this.value)">`;
+      }).join('')}
+      <button class="sx-c" onclick="toggleSet(${args})" aria-label="${s.done?'Undo':'Complete'} set ${ti+1}" aria-pressed="${s.done}">${ic('check',18)}</button></div>`;
+    if (weighted && s.tw != null)
+      h += `<div class="wu-goal">Target <b data-w-target="${ti}">${loadText(s.tw,m,u)}</b>${s.tr?' × '+H(s.tr):''}</div>`;
+    if (ex) h += `<div class="sx-x">${H(ex)}</div>`;
+  });
+  return h + `<button class="btn btn-s btn-sm" style="margin-top:8px" onclick="addSet('${k}',${si},${ei})">${ic('plus',15)}Add set</button></div>`;
+}
+function logPanel(r,k,si,ei,detail=false) {
+  const e = r.sections[si].exs[ei];
+  const info = detail ? '' : `<button class="xc-info" onclick="openEx(${J(e.n)},'${k}',${si},${ei})">${ic('info',14)}How to do it</button><span class="xc-tgt">Target ${H(e.s)}</span>`;
+  if (isCardio(e) && !detail) return info + cardioBody(r,k,si,ei);
+  const rows = setRows(r,k,si,ei);
+  if (!fieldsFor(e.mode).includes('w')) return info + rows;
+  return `<div class="wu-log" ${weightAddress(k,si,ei,e)}>
+    <div class="wu-bar"><div class="wu-meta">${detail?'<b>Weight unit</b>':info}</div>${weightControl(e,logUnit(e,r))}</div>
+    ${rows}</div>`;
+}
 const gx=(k,si,ei)=>ST.workoutLog[k].sections[si].exs[ei];
-function setField(k,si,ei,ti,f,v){const e=gx(k,si,ei);if(!e||!e.sets[ti])return;fPut(e.sets[ti],f,v);save();liveStats()}
-function usePrev(k,si,ei,ti){const e=gx(k,si,ei),pv=prevSets(e.n,k);if(!pv||!pv.sets[ti])return;fieldsFor(e.mode).forEach(f=>fPut(e.sets[ti],f,fGet(pv.sets[ti],f)));save();upd()}
+function setField(k,si,ei,ti,f,v,input) {
+  const r = ST.workoutLog[k], e = r?.sections[si]?.exs[ei], s = e?.sets[ti];
+  if (!s) return;
+  const u = f === 'w' ? logUnit(e,r) : unit();
+  if (input && (input.dataset.inputUnit !== u || input.closest('[data-wu]')?.dataset.wuId !== String(e.id ?? ''))) return;
+  const ok = fPut(s,f,v,u);
+  if (input) {
+    if (ok === false) {
+      input.setAttribute('aria-invalid','true');
+      input.setCustomValidity('Enter a weight from 0 to '+fmtW(1000,u)+'.');
+      const message = input.closest('[data-wu]').querySelector('[data-w-announce]');
+      if (message) message.textContent = input.validationMessage;
+      return;
+    }
+    input.removeAttribute('aria-invalid');
+    input.setCustomValidity('');
+  }
+  if (ok === false) return;
+  save();
+  liveStats();
+}
+function usePrev(k,si,ei,ti) {
+  const e = gx(k,si,ei), p = prevSets(e.n,k)?.sets[ti], s = e.sets[ti];
+  if (!p || !s) return;
+  for (const f of fieldsFor(e.mode)) {
+    if (f==='w') s.w = p.w ?? null;
+    else fPut(s,f,fGet(p,f));
+  }
+  save();
+  upd();
+}
 function isLastOpen(r){return!r.sections.some(s=>s.exs.some(e=>(e.sets||[]).some(z=>!z.done)))}
-function toggleSet(k,si,ei,ti){const r=ST.workoutLog[k],e=gx(k,si,ei),s=e.sets[ti];if(!s.done){const pv=prevSets(e.n,k),p=pv&&pv.sets[ti];const above=e.sets.slice(0,ti).reverse().find(z=>z.t===s.t&&z.done)||e.sets.slice(0,ti).reverse().find(z=>z.done);fieldsFor(e.mode).forEach(f=>{if(fGet(s,f)!==''){return}if(above&&fGet(above,f)!=='')fPut(s,f,fGet(above,f));else if(p&&fGet(p,f)!=='')fPut(s,f,fGet(p,f));else{const tg=String(fTarget(s,f)||'').match(/\d+(?:\.\d+)?/);if(tg)fPut(s,f,tg[0])}});if((e.mode||'weight')==='weight'&&s.w==null){toast('Enter the weight for this set');const inp=document.querySelector(`[data-set="${k}-${si}-${ei}-${ti}"] input`);if(inp){inp.focus();inp.classList.add('need');setTimeout(()=>inp.classList.remove('need'),1600)}return}const m=e.mode||'weight';if((m==='weight'||m==='bw'||m==='assist')&&s.r==null){toast('Enter your reps first');return}if(m==='time'&&s.sec==null){toast('Enter the duration first');return}if(m==='dist'&&s.dist==null&&s.sec==null){toast('Enter distance or time first');return}
+function toggleSet(k,si,ei,ti){const r=ST.workoutLog[k],e=gx(k,si,ei),s=e.sets[ti];if(!s.done){const pv=prevSets(e.n,k),p=pv&&pv.sets[ti];const above=e.sets.slice(0,ti).reverse().find(z=>z.t===s.t&&z.done)||e.sets.slice(0,ti).reverse().find(z=>z.done);fieldsFor(e.mode).forEach(f=>{
+  if(f==='w'){
+    // Never round-trip a weight through a displayed number.
+    if(s.w==null)s.w=above?.w ?? p?.w ?? s.tw ?? null;
+    return;
+  }
+  if(fGet(s,f)!==''){return}if(above&&fGet(above,f)!=='')fPut(s,f,fGet(above,f));else if(p&&fGet(p,f)!=='')fPut(s,f,fGet(p,f));else{const tg=String(fTarget(s,f)||'').match(/\d+(?:\.\d+)?/);if(tg)fPut(s,f,tg[0])}});if((e.mode||'weight')==='weight'&&s.w==null){toast('Enter the weight for this set');const inp=document.querySelector(`[data-set="${k}-${si}-${ei}-${ti}"] input`);if(inp){inp.focus();inp.classList.add('need');setTimeout(()=>inp.classList.remove('need'),1600)}return}const m=e.mode||'weight';if((m==='weight'||m==='bw'||m==='assist')&&s.r==null){toast('Enter your reps first');return}if(m==='time'&&s.sec==null){toast('Enter the duration first');return}if(m==='dist'&&s.dist==null&&s.sec==null){toast('Enter distance or time first');return}
   s.done=true;s.at=Date.now();UNDO={k,si,ei,ti,n:e.n};JUST={k,si,ei,ti,t:Date.now()};if(!r.started)r.started=true;if(!r.startedAt&&k===todayS()){r.startedAt=new Date().toISOString();if(!r.timeIn)r.timeIn=nowHM()}if(ST.settings.autoRest!==false&&SESS===k&&!isLastOpen(r)&&!(e.group&&nextInGroup(r,si,ei)))restStart(exRestFor(e))}else{s.done=false;s.at=null}save();upd();if(s.done)undoToast(ti)}
 function nextInGroup(r,si,ei){const a=r.sections[si].exs,e=a[ei];const nx=a[ei+1];return!!(nx&&nx.group&&nx.group===e.group&&(nx.sets||[]).some(z=>!z.done))}
 function addSet(k,si,ei){const e=gx(k,si,ei);const last=e.sets[e.sets.length-1];const s=blankSet(e,last?last.t:'work');if(last){s.w=last.w;s.r=last.r;s.sec=last.sec;s.dist=last.dist;s.tr=last.tr;s.tsec=last.tsec;s.tdist=last.tdist}e.sets.push(s);save();upd()}
@@ -675,7 +769,7 @@ function rProfile0(){const p=ST.profile,se=ST.settings;
   h+=`<div style="text-align:center"><button onclick="choosePhoto('profile')" aria-label="Change profile photo">${avatar('pf-photo')}</button><button class="link" style="display:block;margin:0 auto 6px" onclick="choosePhoto('profile')">${p.photo?'Change photo':'Add photo'}</button></div>`;
   h+=`<div class="set" style="margin-top:12px"><label class="set-r">${ic('user',20)}<span class="set-l">Name</span><input placeholder="Your name" value="${H(p.name)}" onchange="ST.profile.name=this.value.trim();save()" maxlength="40"></label><label class="set-r">${ic('mail',20)}<span class="set-l">Email</span><input type="email" class="em-i" aria-label="Email" placeholder="Optional" value="${H(p.email)}" onchange="ST.profile.email=this.value.trim();save()"></label></div>`;
   h+=`<div class="sgroup">Appearance</div><div class="seg">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${se.theme===v?'on':''}" onclick="ST.settings.theme='${v}';save();applyTheme();rProfile()">${l}</button>`).join('')}</div>`;
-  h+=`<div class="sgroup">Units</div>${unitRow('Weight','unit',[['kg','kg'],['lb','lb']],unit())}${unitRow('Distance','dist',[['km','km'],['mi','mi']],dunit())}${unitRow('Body','body',[['cm','cm'],['in','in']],bunit())}<div class="small" style="margin:8px 4px 0">Each unit is separate. Switching only changes how numbers are shown; what you logged is stored precisely and converts both ways.</div>`;
+  h+=`<div class="sgroup">Units</div>${unitRow('Weight','unit',[['kg','kg'],['lb','lb']],unit())}${unitRow('Distance','dist',[['km','km'],['mi','mi']],dunit())}${unitRow('Body','body',[['cm','cm'],['in','in']],bunit())}<div class="small" style="margin:8px 4px 0">Weight sets the default for exercises, history and totals. Pick a different unit while logging to remember it for that exercise. Switch back to the default to clear the preference.</div>${Object.keys(ST.exUnit||{}).length||ST.unitSession?'<button class="wu-reset" onclick="resetLogUnits()">Reset exercise units</button>':''}`;
   const plans=allProgs();
   h+=`<div class="sgroup">Training</div><div class="set"><div class="set-r"><span class="set-l">Weekly target<div class="small" style="font-weight:500">Workouts per week</div></span><div class="stepper"><button onclick="setTarget(-1)" aria-label="Lower target">${ic('down',18)}</button><b>${se.weeklyTarget}</b><button onclick="setTarget(1)" aria-label="Raise target">${ic('up',18)}</button></div></div><label class="set-r" style="flex-wrap:wrap"><span class="set-l">Training goal</span><select class="inp" style="width:auto;max-width:56%;height:40px;font-size:14px" onchange="ST.settings.goal=this.value;save()">${[['','Not set'],['strength','Get stronger'],['muscle','Build muscle'],['endurance','Improve endurance'],['mobility','Move better'],['consistency','Train consistently']].map(([v,l])=>`<option value="${v}" ${se.goal===v?'selected':''}>${l}</option>`).join('')}</select></label><div class="set-r" style="display:block"><span class="set-l">Preferred training days</span><div class="wk7" style="margin-top:10px">${DL.map((l,i)=>`<button class="${(se.prefDays||[]).indexOf(i)>=0?'on':''}" onclick="togglePref(${i})" aria-label="${DLONG[i]}" aria-pressed="${(se.prefDays||[]).indexOf(i)>=0}">${l}</button>`).join('')}</div><div class="small" style="margin-top:6px">Used as the default days when you start a program.</div></div><label class="set-r" style="flex-wrap:wrap"><span class="set-l">Suggestions<div class="small" style="font-weight:500">Plan used for empty days</div></span><select class="inp" style="width:auto;max-width:56%;height:40px;font-size:14px" onchange="ST.activePlanId=this.value;save()">${plans.map(x=>`<option value="${x.id}" ${ST.activePlanId===x.id?'selected':''}>${H(x.name)}</option>`).join('')}</select></label></div>${restSetHTML()}`;
   const hr=ST.hr.slice().sort((a,b)=>(a.d+a.t)<(b.d+b.t)?1:-1);

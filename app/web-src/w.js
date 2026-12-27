@@ -182,9 +182,9 @@ function precBar(r,k,si,ei){const e=r.sections[si].exs[ei];const ti=nextOpenSet(
   return `<div class="prec ${on?'on':''}">${on?`<button class="btn btn-p btn-w prec-b" onclick="completeSet('${k}',${si},${ei},${ti})">${ic('check',20)}Complete set ${ti+1} · <span data-act>${fmtClock((nowMs()-s.st)/1000)}</span></button>`
     :`<button class="btn ${ST.timer&&ST.timer.start&&ST.timer.k===k&&restLeft()>0?'btn-s':'btn-p'} btn-w prec-b" onclick="startSet('${k}',${si},${ei},${ti})">${ic('play',20,'fill')}Start set ${ti+1}</button>`}<div class="prec-n">${on?'Timing this set. Fill in weight and reps, then complete it.':'Precision timing: tap when you start lifting.'}</div></div>`}
 const _setRows=setRows;setRows=function(r,k,si,ei){const h=_setRows(r,k,si,ei);if(!precOn()||r.completed||SESS!==k)return h;return precBar(r,k,si,ei)+h};
-const _toggleSet2=toggleSet;toggleSet=function(k,si,ei,ti){const rr=ST.workoutLog[k];if(rr&&rr.pauseOpen){const g=gx(k,si,ei),ss=g&&g.sets[ti];if(ss&&!ss.done){(rr.pauses=rr.pauses||[]).push({a:rr.pauseOpen,b:nowMs()});rr.pauseOpen=null;logEv(k,'workout_resumed',{})}}_toggleSet2(k,si,ei,ti);const e=gx(k,si,ei),s=e&&e.sets[ti];if(s&&s.done&&ST.act&&ST.act.k===k&&ST.act.si===si&&ST.act.ei===ei&&ST.act.ti===ti){ST.act=null;save()}
+const _toggleSet2=toggleSet;toggleSet=function(k,si,ei,ti){if(!logWeightReady(k,si,ei,ti))return;const rr=ST.workoutLog[k];if(rr&&rr.pauseOpen){const g=gx(k,si,ei),ss=g&&g.sets[ti];if(ss&&!ss.done){(rr.pauses=rr.pauses||[]).push({a:rr.pauseOpen,b:nowMs()});rr.pauseOpen=null;logEv(k,'workout_resumed',{})}}_toggleSet2(k,si,ei,ti);const e=gx(k,si,ei),s=e&&e.sets[ti];if(s&&s.done&&ST.act&&ST.act.k===k&&ST.act.si===si&&ST.act.ei===ei&&ST.act.ti===ti){ST.act=null;save()}
   if(s&&s.done){const r=ST.workoutLog[k];if(r&&r.transOpen){(r.trans=r.trans||[]).push({a:r.transOpen,b:tms(s.at)||nowMs(),est:!s.st});r.transOpen=null;save()}}};
-const _gDone=gDone;gDone=function(){const r=ST.workoutLog[SESS];if(precOn()&&GP&&GP.ti>=0){const e=r.sections[GP.si].exs[GP.ei],s=e.sets[GP.ti];if(s&&!s.done&&!s.st){startSet(SESS,GP.si,GP.ei,GP.ti);ovRefresh();return}if(s&&!s.done&&s.st&&nowMs()-s.st<1500)return}_gDone()};
+const _gDone=gDone;gDone=function(){if(GP&&!logWeightReady(SESS,GP.si,GP.ei,GP.ti))return;const r=ST.workoutLog[SESS];if(precOn()&&GP&&GP.ti>=0){const e=r.sections[GP.si].exs[GP.ei],s=e.sets[GP.ti];if(s&&!s.done&&!s.st){startSet(SESS,GP.si,GP.ei,GP.ti);ovRefresh();return}if(s&&!s.done&&s.st&&nowMs()-s.st<1500)return}_gDone()};
 setInterval(()=>{if(!ST.act)return;const e=gx(ST.act.k,ST.act.si,ST.act.ei);const s=e&&e.sets[ST.act.ti];if(!s||!s.st)return;const v=fmtClock((nowMs()-s.st)/1000);document.querySelectorAll('[data-act]').forEach(el=>{if(el.textContent!==v)el.textContent=v})},1000);
 /* switch exercise / pause workout from the rest options */
 function restSwitch(){const T=ST.timer;const k=(T&&T.k)||SESS;if(T&&T.start){restClose('switch');_restSkip()}const r=ST.workoutLog[k];if(r){r.transOpen=nowMs();logEv(k,'transition_started',{});save()}toast('Changing exercise: timed until your next set')}
@@ -234,7 +234,7 @@ function exTiming(e){const out={n:e.n,cardio:isCardio(e),done:0,active:0,activeN
   const done=(e.sets||[]).filter(s=>s.done);out.done=done.length;
   done.forEach((s,i)=>{const at=tms(s.at);const act=s.st&&at&&at>s.st?(at-s.st)/1000:null;if(act!=null){out.active+=act;out.activeN++}const R=s.rest;if(R){out.sched+=R.sched||0;out.ext+=R.ext||0;out.wait+=R.wait||0;out.rests.push((R.sched||0)+(R.ext||0))}
     const st=s.st||at,en=(R&&R.end)||at;if(st&&(out.start==null||st<out.start))out.start=st;if(en&&(out.end==null||en>out.end))out.end=en;
-    out.sets.push({i:(e.sets||[]).indexOf(s),txt:setTxt(s,e.mode),active:act,sched:R?R.sched:null,ext:R?R.ext:null,wait:R?R.wait:null,rest:!!R})});
+    out.sets.push({i:(e.sets||[]).indexOf(s),txt:historySet(s,e.mode),active:act,sched:R?R.sched:null,ext:R?R.ext:null,wait:R?R.wait:null,rest:!!R})});
   if(out.start&&out.end&&out.end>out.start){out.dur=(out.end-out.start)/1000;out.durSrc=done[0]&&done[0].st?'recorded':'estimated'}return out}
 function prevExTiming(name,k){const keys=Object.keys(ST.workoutLog).filter(x=>x<k).sort().reverse();for(const kk of keys){const r=ST.workoutLog[kk];if(!r||!r.completed)continue;for(const s of r.sections)for(const e of s.exs){if(e.n===name){const t=exTiming(e);if(t.dur)return Object.assign(t,{k:kk})}}}return null}
 const SRCL={recorded:'Recorded',estimated:'Estimated',manual:'Your correction',unclassified:'Not recorded'};
@@ -350,7 +350,9 @@ function segRange(a,b){const o={hour:'numeric',minute:'2-digit'};if(b-a<120000)o
 
 /* ===================== REST CLOCK v2 (Liquid Glass) ===================== */
 function rcDid(T){const r=T.k&&ST.workoutLog[T.k];const e=r&&r.sections[T.si]&&r.sections[T.si].exs[T.ei];const s=e&&T.ti!=null&&e.sets[T.ti];if(!e||T.ti==null||T.ti<0)return'';
-  const m=e.mode||'weight';const v=s&&s.done?(m==='time'?(s.sec||0)+'s':m==='dist'?(s.dist||0)+dunit():(s.w?toDisp(s.w)+' '+unit()+' × ':'')+(s.r||0)):'';return `${H(e.n)} · set ${T.ti+1}/${e.sets.length}${v?' · '+v:''}`}
+  const m=e.mode||'weight';
+  const v=s&&s.done?(fieldsFor(m).includes('w')?weightSet(s,m,logUnit(e,r)):setTxt(s,m)):'';
+  return `${H(e.n)} · set ${T.ti+1}/${e.sets.length}${v?' · '+H(v):''}`}
 function rcEnds(T){if(T.paused)return'Paused';const d=new Date(T.end);return 'Ends '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 restCard=function(where){const T=ST.timer;if(!T)return'';if(where==='g'||(where==='s'&&!ST.settings.restBig))return restCompact(where);
   const st=restState(),ready=st==='ready'&&T.start,step=restStep(),c=restCtx();const gid='rcg-'+where;const nx=String(c.next||'').replace(/^Next: /,'');const did=rcDid(T);

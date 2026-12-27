@@ -217,7 +217,7 @@ function wpSchedule(){WPREP=false;const t=addD(todayS(),1);openSheet(`<div class
 function wpSchedGo(){const d=$('wp-d').value;if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('Pick a date');return}if(d<todayS()){toast('Pick today or a later date');return}const rep=WPREP;let n=0,skip=0;for(let i=0;i<(rep?8:1);i++){const k=addD(d,i*7);const ex=ST.workoutLog[k];if(ex&&recLogged(ex)){skip++;continue}ST.workoutLog[k]=wpRecord();n++}save();closeSheet();upd();toast(n?(rep?`Scheduled ${p3pl(n,'week')} from ${relDay(d)}`:'Scheduled for '+relDay(d))+(skip?` · ${skip} logged day${skip>1?'s':''} kept`:''):'Those days already have logged training')}
 /* records built from builder templates keep tracking mode, rest, groups, notes and planned sets */
 function p3Apply(e,t){if(!t)return;if(t.mode&&t.mode!==e.mode){e.mode=t.mode;e.sets=planSets(e)}if(t.rest)e.rest=t.rest;if(t.group){e.group=t.group;if(t.gtype)e.gtype=t.gtype}if(t.note)e.cue=t.note;
-  if(Array.isArray(t.sets)&&t.sets.length&&!isCardio(e)){e.sets=t.sets.map(z=>{const s=blankSet(e,z.t||'work');if(z.tr!=null&&z.tr!=='')s.tr=String(z.tr);if(z.tsec)s.tsec=+z.tsec;if(z.tdist)s.tdist=+z.tdist;if(z.tw!=null&&z.tw!=='')s.w=+z.tw;if(z.trpe)s.rpe=+z.trpe;return s})}}
+  if(Array.isArray(t.sets)&&t.sets.length&&!isCardio(e)){e.sets=t.sets.map(z=>{const s=blankSet(e,z.t||'work');if(z.tr!=null&&z.tr!=='')s.tr=String(z.tr);if(z.tsec)s.tsec=+z.tsec;if(z.tdist)s.tdist=+z.tdist;if(z.tw!=null&&z.tw!==''&&Number.isFinite(+z.tw)&&+z.tw>=0)s.tw=s.w=+z.tw;if(z.trpe)s.rpe=+z.trpe;return s})}}
 const _p3RecFromDay=recFromDay;recFromDay=function(p,i){const r=_p3RecFromDay(p,i);try{const d=p.days[i];r.sections.forEach((s,si)=>s.exs.forEach((e,ei)=>p3Apply(e,d.sections[si]&&d.sections[si].exs[ei])));if(p.kind==='workout')r.wk='c:'+p.id}catch(_){}return r};
 
 /* =====================================================================
@@ -304,6 +304,7 @@ function wbCard(si,ei,f,v){const e=wbX(si,ei);const n=parseInt(v,10);const lim={
 function wbSetType(si,ei,i){const e=wbX(si,ei);const T=['work','warm','drop','fail'];const z=e.sets[i];z.t=T[(T.indexOf(z.t||'work')+1)%T.length];wbCh()}
 function wbSetF(si,ei,i,f,v,inp){const e=wbX(si,ei);const z=e.sets[i];v=String(v).trim().replace(',','.');if(v===''){z[f]=null;if(f==='tr'){toast('Reps must be 1–100');wbR();return}wbCh();return}const n=parseFloat(v);
   if(f==='tr'&&!(n>=1&&n<=100&&Math.round(n)===n)){toast('Reps must be 1–100');wbR();return}if(f==='tsec'&&!(n>=5&&n<=3600)){toast('At least 5 seconds');wbR();return}if(!(n>=0))return wbR();
+  if(f==='tw'&&(fromDisp(v)==null||fromDisp(v)>1000)){toast('Enter a weight from 0 to '+fmtW(1000)+'.');wbR();return}
   z[f]=f==='tw'?fromDisp(n):f==='tdist'?(dunit()==='mi'?Math.round(n/KM_MI*1000)/1000:n):Math.round(n);wbCh()}
 function wbSetAdd(si,ei,warm){const e=wbX(si,ei);e.sets=e.sets||[];const W=e.sets.filter(z=>z.t!=='warm');const last=W[W.length-1]||wbDefSets(e)[0];const ns=Object.assign({},last,{t:warm?'warm':'work'});if(warm){if(ns.tr)ns.tr=Math.max(1,Math.round(+ns.tr*1.5)||10);ns.tw=ns.tw?Math.round(ns.tw*0.5):null;e.sets.unshift(ns)}else e.sets.push(ns);wbCh()}
 function wbSetDel(si,ei,i){const e=wbX(si,ei);if(e.sets.filter(z=>z.t!=='warm').length<=1&&e.sets[i].t!=='warm'){toast('Each exercise needs at least one set.');return}e.sets.splice(i,1);wbCh()}

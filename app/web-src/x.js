@@ -198,7 +198,6 @@ function oGuided(){const k=SESS,r=ST.workoutLog[k];if(!r||!GP)return otop("ovClo
   h+=`<button class="btn btn-p btn-w g-done" onclick="gDone()" ${s.done?'':''}>${s.done?ic('check',20)+'Done · next set':ic('check',20)+'Set done'}</button>`;
   h+=`<div class="g-next">${ne?`<span class="cap">Up next</span><b>${H(ne.n)}</b><span class="small">Set ${nxt.ti+1} of ${ne.sets.length}</span>`:`<span class="cap">Up next</span><b>Last set</b><span class="small">Finish when you’re done</span>`}</div>`;
   h+=`</div><div class="ofoot g-footw"><div id="g-rt">${restCard('g')}</div><div class="g-foot"><button class="btn btn-s" onclick="gMove(-1)" aria-label="Previous set">${ic('back',18)}</button><button class="btn btn-s" onclick="gMove(1)">Skip set</button><button class="btn btn-o" style="flex:1" onclick="gStop();finishSession()">Finish</button></div></div>`;return h}
-function gField(f,v){const r=ST.workoutLog[SESS],s=r.sections[GP.si].exs[GP.ei].sets[GP.ti];fPut(s,f,v);save()}
 setInterval(()=>{if(OV.indexOf('o-guided')<0)return;const r=SESS&&ST.workoutLog[SESS],e=$('g-el');if(r&&e)e.textContent=fmtClock(elapsedSec(r,SESS));const t=document.querySelector('.g-rest-t');if(t&&ST.timer){const l=restLeft();t.textContent=l?fmtClock(l):'Next set';const b=document.querySelector('.g-rest .rt-bar i');if(b)b.style.width=Math.max(0,Math.min(100,l/(ST.timer.dur||1)*100))+'%'}},500);
 
 /* ---------- progress: ranges with fair comparison ---------- */
