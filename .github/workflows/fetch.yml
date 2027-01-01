@@ -1,0 +1,17 @@
+name: fetch-assets
+on:
+  push:
+    branches: [krea-assets3]
+    paths: [urls.txt]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q pillow
+          python3 make.py
+          git config user.name ginou-bot && git config user.email ginou-bot@users.noreply.github.com
+          git add ex-gs && git commit -qm "Exercise pictures at three sizes [skip ci]" && git push
