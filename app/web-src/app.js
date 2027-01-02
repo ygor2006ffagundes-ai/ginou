@@ -825,10 +825,17 @@ function imgFor(key,size){if(!key)return null;const own=key==='profile'?(ST.prof
 const photoOf=k=>{const r=imgFor(k,'thumb');return r&&r.src||''};
 function exFrames(name){const n=String(name||'').toLowerCase();const own=ST.photos['ex:'+n];if(own==='none')return[];if(own)return[own];const c=customEx(name);if(c&&Array.isArray(c.img)&&c.img.length)return c.img;if(XCOVER[n])return[XCOVER[n].t];const m=MEDIA_L[n];return m?m.img:[]}
 const cssu=u=>H(String(u).replace(/'/g,'%27').replace(/"/g,'%22'));
-function art(kind,key,cls){const hero=/\bhero\b/.test(cls||'');const r=imgFor(key,hero?'full':'thumb');
+function art(kind,key,cls){const hero=/\bhero\b/.test(cls||'');const r=imgFor(key,hero?'full':/\b(wk-art|lx-alt-i)\b/.test(cls||'')?'card':'thumb');
   if(r&&r.src){const ty=key.indexOf('prog:')===0?'prog-art':'ex-art';const lo=r.lo&&r.lo!==r.src?` style="background-image:url('${cssu(r.lo)}')"`:'';const fy=key.indexOf('prog:')===0&&r.kind==='cover'?` style="object-position:center ${PFOCUS[key.slice(5)]!=null?PFOCUS[key.slice(5)]:20}%"`:'';
-    return `<div class="art photo ${ty} k-${r.kind} ${cls||''}"${lo}><img src="${H(r.src)}"${fy} alt="${H(r.alt||'')}" ${hero?'decoding="async"':'loading="lazy" decoding="async"'} onload="this.classList.add('ld')" onerror="artErr(this)"></div>`}
+    return `<div class="art photo ${ty} k-${r.kind} ${cls||''}"${lo}><img src="${H(r.src)}"${fy} alt="${H(r.alt||'')}" ${hero?'decoding="async"':'loading="lazy" decoding="async"'} onload="this.classList.add('ld');artFit(this)" onerror="artErr(this)"></div>`}
   return `<div class="art ${cls||''}" aria-hidden="true"><svg class="ico art-ic" viewBox="0 0 24 24">${ART[kind]||ART.hypertrophy}</svg></div>`}
+/* sharper copies of a picture, smallest first: list size, card size, full size */
+function artTiers(s){let m=s.match(/^(assets\/ex-gs\/[^/]+\/)([tm]?)(\d\.webp)$/);if(m)return m[2]==='t'?[m[1]+'m'+m[3],m[1]+m[3]]:m[2]==='m'?[m[1]+m[3]]:[];
+  m=s.match(/^assets\/thumbs\/(programs|covers|ex)\/(.+)$/);return m?['assets/'+{programs:'programs',covers:'exercise-covers',ex:'instructional'}[m[1]]+'/'+m[2]]:[]}
+/* a picture shown larger than its file looks blurry: load the next size up. Offline, the small one stays. */
+function artFit(im){const w=im.offsetWidth,h=im.offsetHeight,d=Math.min(3,window.devicePixelRatio||1);if(!w||!im.naturalWidth)return;
+  const k=Math.max(w/im.naturalWidth,h/im.naturalHeight)*d;if(k<=1.15)return;const t=artTiers(im.getAttribute('src')||'');if(!t.length)return;
+  const up=t.length>1&&k>640*1.15/im.naturalWidth?t[1]:t[0],n=new Image();n.onload=()=>{if(im.isConnected)im.src=up};n.src=up}
 function artErr(im){const p=im.parentNode;im.remove();if(p&&!p.style.backgroundImage){p.classList.remove('photo');p.classList.add('img-err');p.innerHTML='<svg class="ico art-ic" viewBox="0 0 24 24">'+ART.hypertrophy+'</svg>'}}
 function setPhoto(v){if(PH==='profile')ST.profile.photo=v;else if(v)ST.photos[PH]=v;else delete ST.photos[PH];if(!save()){return}closeSheet();upd();toast(v==='none'?'Photo hidden':v?'Photo saved':'Default restored')}
 function defaultOf(key){if(key.indexOf('prog:')===0)return!!PCOVER[key.slice(5)];if(key.indexOf('ex:')!==0)return false;const n=key.slice(3);return!!(XCOVER[n]||MEDIA_L[n]||((customEx(n)||{}).img||[]).length)}

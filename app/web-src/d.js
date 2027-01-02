@@ -198,7 +198,7 @@ function rHome(){rHome0();const el=$('t-home');const c=habitCard();if(c){const b
   const pws=[...el.querySelectorAll(':scope>.sec')].find(s=>/^Ginou Power/.test(s.textContent.trim()));if(pws){const n=pws.nextElementSibling;if(n&&!n.classList.contains('sec'))n.remove();pws.remove()}}
 
 /* Today's workout: full photo card when the workout has a photo (falls back to the thumbnail) */
-function thPhoto(th){if(!th)return;const img=th.querySelector('.th-top>.art img');if(!img||!img.getAttribute('src'))return;const s=img.getAttribute('src');const big=s.replace('assets/thumbs/','assets/');th.style.setProperty('--hero',`url("${big}"),url("${s}")`);th.classList.add('hero')}
+function thPhoto(th){if(!th)return;const img=th.querySelector('.th-top>.art img');if(!img||!img.getAttribute('src'))return;const s=img.getAttribute('src');const big=(typeof artTiers==='function'&&artTiers(s).pop())||s;th.style.setProperty('--hero',`url("${big}"),url("${s}")`);th.classList.add('hero')}
 /* coach voice when a workout is waiting today */
 const _dailyLine=dailyLine;dailyLine=function(){const txt=_dailyLine();const t=todayS(),r=ST.workoutLog[t];if(dailyLine.pool==='due'&&r&&r.name&&!r.completed){dailyLine.pool='due';return `${r.name} today. Let’s work.`}return txt};
 /* Home: compact latest record + next Ginou Power milestone */
